@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analiza Economico-Financiara</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B4F9C">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  font-size:13px;color:#1a2332;background:#edf0f5;
+  height:100vh;display:flex;flex-direction:column;overflow:hidden
+}
+
+/* ── Header ── */
+.hdr{
+  background:#0d2348;color:#fff;height:54px;
+  display:flex;align-items:center;gap:14px;padding:0 22px;
+  flex-shrink:0;border-bottom:3px solid #2563eb
+}
+.hdr-logo{
+  width:34px;height:34px;background:#2563eb;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;color:#fff;letter-spacing:-.5px;flex-shrink:0
+}
+.hdr-title{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.hdr-sub{font-size:11px;opacity:.5;margin-top:1px}
+
+/* ── Action bar ── */
+.cif-bar{
+  background:#fff;padding:7px 22px;display:flex;align-items:center;gap:9px;
+  flex-shrink:0;border-bottom:1px solid #dde3ed;
+  box-shadow:0 1px 4px rgba(0,0,0,.06)
+}
+.cif-bar label{color:#64748b;font-size:12px;font-weight:600;white-space:nowrap}
+.cif-bar input[type=text]{
+  border:1px solid #cbd5e1;border-radius:5px;padding:5px 10px;
+  font-size:12px;background:#f8fafc;color:#1a2332;min-height:30px
+}
+.cif-bar input:focus{outline:none;border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.cif-bar input::placeholder{color:#94a3b8}
+
+/* ── Tabs ── */
+.tabs{
+  background:#fff;padding:0 22px;display:flex;gap:0;
+  flex-shrink:0;border-bottom:2px solid #e2e8f0
+}
+.tab{
+  background:none;color:#64748b;border:none;
+  border-bottom:2px solid transparent;margin-bottom:-2px;
+  padding:10px 15px;cursor:pointer;font-size:12px;font-weight:600;
+  white-space:nowrap;transition:.15s;letter-spacing:.1px
+}
+.tab:hover{color:#2563eb;background:#f8fafc}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb}
+
+/* ── Pages ── */
+.page{display:none;flex:1;flex-direction:column;padding:14px 18px;overflow:hidden;gap:10px}
+.page.active{display:flex}
+.pg-title{font-size:13px;font-weight:700;color:#0d2348;padding-bottom:8px;
+          border-bottom:2px solid #e2e8f0;letter-spacing:.1px;text-transform:uppercase}
+
+/* ── Buttons ── */
+.btn{padding:5px 13px;border:none;border-radius:5px;cursor:pointer;
+     font-size:12px;font-weight:600;white-space:nowrap;transition:.15s}
+.btn-b{background:#2563eb;color:#fff}.btn-b:hover{background:#1d4ed8}
+.btn-g{background:#16a34a;color:#fff}.btn-g:hover{background:#15803d}
+.btn-r{background:#dc2626;color:#fff}.btn-r:hover{background:#b91c1c}
+.btn-o{background:#ea580c;color:#fff}.btn-o:hover{background:#c2410c}
+.btn-n{background:#64748b;color:#fff}.btn-n:hover{background:#475569}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+/* ── Toolbar ── */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.bar label{font-weight:600;color:#64748b;font-size:12px;white-space:nowrap}
+input[type=text]{border:1px solid #cbd5e1;border-radius:5px;padding:5px 9px;
+  font-size:12px;background:#fff;color:#1a2332;min-height:30px}
+input[type=text]:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+
+/* ── Input Form ── */
+.form-wrap{flex:1;overflow-y:auto;padding-right:4px}
+.form-section{margin-bottom:14px;border-radius:6px;overflow:hidden;
+              box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.fsec-title{background:#0d2348;color:#fff;padding:8px 14px;font-size:11px;
+            font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.form-table{width:100%;border-collapse:collapse;border:1px solid #e2e8f0;border-top:none}
+.form-table th{background:#f1f5f9;color:#475569;padding:7px 12px;
+               font-size:11px;font-weight:700;text-align:center;border:1px solid #e2e8f0;
+               text-transform:uppercase;letter-spacing:.4px}
+.form-table th.lh{text-align:left}
+.form-table td{padding:3px 7px;border:1px solid #e8edf5;vertical-align:middle;font-size:12px}
+.form-table td.lbl{padding:6px 12px;background:#fafbfe;color:#334155;white-space:nowrap}
+.form-table td.lbl-s{padding:6px 12px 6px 28px;background:#fafbfe;color:#64748b}
+.form-table td.calc{text-align:right;font-weight:700;color:#2563eb;
+                    background:#eff6ff;padding:6px 12px;font-size:12px}
+.form-table input[type=number]{width:100%;border:1px solid #e2e8f0;border-radius:4px;
+  padding:5px 8px;font-size:12px;text-align:right;background:#fff;color:#1a2332}
+.form-table input[type=number]:focus{outline:none;border-color:#2563eb;
+  box-shadow:0 0 0 2px rgba(37,99,235,.12);background:#fdfffe}
+.form-table input[type=text]{width:100%;border:1px solid #e2e8f0;border-radius:4px;
+  padding:5px 8px;font-size:12px}
+.form-table tr:hover td{background:#f5f9ff!important}
+.form-table tr:hover td.calc{background:#e8f0ff!important}
+
+/* ── Result tables ── */
+.tbl-wrap{flex:1;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;
+          box-shadow:0 1px 4px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{
+  background:#0d2348;color:#fff;padding:9px 12px;text-align:left;font-weight:700;
+  position:sticky;top:0;z-index:2;white-space:nowrap;font-size:11px;
+  text-transform:uppercase;letter-spacing:.4px;
+  border-right:1px solid rgba(255,255,255,.08)
+}
+thead th:last-child{border-right:none}
+th.r,td.r{text-align:right}
+th.c,td.c{text-align:center}
+tbody tr{border-bottom:1px solid #eef0f5;transition:background .1s}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:nth-child(odd){background:#fff}
+tbody tr:hover{background:#eff6ff!important}
+td{padding:8px 12px;border-right:1px solid #eef0f5}
+td:last-child{border-right:none}
+.row-sec td{background:#eff6ff!important;color:#1d4ed8;font-weight:700}
+.row-sp td{background:#f4f6f9!important;height:4px;padding:0;border:none}
+
+/* ── Value colors ── */
+.pos{color:#15803d;font-weight:700}
+.neg{color:#dc2626;font-weight:700}
+.ok-badge{display:inline-block;background:#dcfce7;color:#15803d;font-weight:700;
+          padding:3px 11px;border-radius:20px;font-size:11px;border:1px solid #bbf7d0}
+.err-badge{display:inline-block;background:#fee2e2;color:#dc2626;font-weight:700;
+           padding:3px 11px;border-radius:20px;font-size:11px;border:1px solid #fecaca}
+
+/* ── Control bar ── */
+.ctrl-bar{border-radius:6px;margin-top:6px;display:flex;align-items:stretch;
+          overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.09);font-size:12px;flex-shrink:0}
+.ctrl-ok .ctrl-icon{background:#16a34a;color:#fff;padding:11px 20px;
+                    font-weight:800;font-size:14px;display:flex;align-items:center}
+.ctrl-err .ctrl-icon{background:#dc2626;color:#fff;padding:11px 20px;
+                     font-weight:800;font-size:14px;display:flex;align-items:center}
+.ctrl-ok .ctrl-body{background:#f0fdf4;color:#166534;padding:11px 16px;
+                    display:flex;align-items:center;flex:1;
+                    border:1px solid #bbf7d0;border-left:none}
+.ctrl-err .ctrl-body{background:#fff5f5;color:#991b1b;padding:11px 16px;
+                     display:flex;align-items:center;flex:1;
+                     border:1px solid #fecaca;border-left:none}
+
+/* ── Status bar ── */
+.sbar{background:#0d2348;color:rgba(255,255,255,.7);font-size:11px;
+      padding:5px 20px;flex-shrink:0;display:flex;align-items:center;
+      border-top:1px solid rgba(255,255,255,.05)}
+.sbar-s{border-right:1px solid rgba(255,255,255,.12);padding:0 16px}
+.sbar-s:first-child{padding-left:0}
+.sbar-s:last-child{border:none}
+
+/* ── Definitii ── */
+.def-item{display:grid;grid-template-columns:220px 1fr;padding:10px 14px;
+          border-bottom:1px solid #e8edf5}
+.def-item:nth-child(even){background:#f8fafc}
+.def-term{font-weight:700;color:#1d4ed8;font-size:12px;padding-right:16px}
+.def-text{font-size:12px;color:#475569;line-height:1.6}
+
+/* ── Analiza Statistica ── */
+.stat-main td{background:#eff6ff!important;color:#1d4ed8!important;font-weight:700!important}
+.inf-pos{color:#15803d;font-weight:700}
+.inf-neg{color:#dc2626;font-weight:700}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* ── Benchmarking ── */
+.bench-info-bar{background:#fff;border:1px solid #e2e8f0;border-radius:6px;
+  padding:9px 14px;margin-bottom:10px;font-size:12px;color:#475569;flex-shrink:0;
+  box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.bench-charts-grid{grid-template-columns:1fr 1fr;gap:12px;flex-shrink:0;height:265px;margin-bottom:10px}
+.bench-chart-card{background:#fff;border:1px solid #e2e8f0;border-radius:6px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.bench-card-hdr{background:#0d2348;color:#fff;padding:7px 14px;font-size:11px;
+  font-weight:700;flex-shrink:0;text-transform:uppercase;letter-spacing:.4px}
+.bench-card-body{flex:1;padding:8px;position:relative;min-height:0}
+
+/* ── Report header ── */
+.rpt-hdr{background:#fff;border:1px solid #e2e8f0;border-radius:6px;
+         padding:9px 16px;font-size:12px;color:#475569;
+         display:none;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.rpt-hdr.has-data{display:flex;align-items:center;gap:16px}
+.rpt-hdr-firma{font-weight:700;color:#0d2348;font-size:14px}
+.rpt-hdr-meta{color:#94a3b8;font-size:11px}
+
+/* ── Print ── */
+@media print{
+  .hdr,.tabs,.cif-bar,.bar,.sbar,.btn{display:none!important}
+  body{background:#fff;height:auto;overflow:visible}
+  .page{display:none!important}
+  .page.active{display:block!important;padding:0;overflow:visible}
+  .tbl-wrap{overflow:visible;height:auto;border:none;box-shadow:none}
+  .rpt-hdr{display:block!important;border:none;background:#fff;
+    padding:0 0 10px 0;margin-bottom:12px;border-bottom:2px solid #0d2348;box-shadow:none}
+  .rpt-hdr-firma{font-size:16px}
+  @page{margin:15mm}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <div class="hdr-logo">AEF</div>
+  <div>
+    <div class="hdr-title">Analiza Economico-Financiara</div>
+    <div class="hdr-sub" id="hdr-sub">Introduceti datele din bilantul public pentru a incepe analiza</div>
+  </div>
+</div>
+
+<!-- CIF bar -->
+<div class="cif-bar">
+  <label>Cod fiscal (CIF):</label>
+  <input type="text" id="cif-input" placeholder="ex: RO12345678" style="width:160px" oninput="saveData()">
+  <button class="btn btn-b btn-sm" onclick="cautaCIF()">&#128269; Cauta ANAF</button>
+  <button class="btn btn-o btn-sm" onclick="window.open('https://mfinante.gov.ro/apps/infocodfiscal.html','_blank')">&#127760; Deschide MFinante</button>
+  <div style="flex:1"></div>
+  <button class="btn btn-g" onclick="calculeaza()" style="font-size:13px;padding:7px 22px;background:linear-gradient(135deg,#15803d,#16a34a);box-shadow:0 2px 8px rgba(22,163,74,.35);font-weight:700;border-radius:6px">&#9889; Calculeaza Analiza</button>
+  <button class="btn btn-n btn-sm" onclick="resetDate()">&#128465; Reset</button>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" id="tab-input-btn" onclick="showTab('input')">Date de Intrare</button>
+  <button class="tab" id="tab-bilant-btn" onclick="showTab('bilant')">Bilant Functional</button>
+  <button class="tab" id="tab-analiza-btn" onclick="showTab('analiza')">Analiza Bilant</button>
+  <button class="tab" id="tab-flux-btn" onclick="showTab('flux')">Flux Numerar</button>
+  <button class="tab" id="tab-statistica-btn" onclick="showTab('statistica')">Analiza Statistica</button>
+  <button class="tab" id="tab-definitii-btn" onclick="showTab('definitii')">Definitii</button>
+  <button class="tab" id="tab-benchmark-btn" onclick="showTab('benchmark')">Benchmarking</button>
+</div>
+
+<!-- ══════════════════ TAB: PAGINA PRINCIPALA ══════════════════ -->
+<div class="page active" id="page-input">
+  <div class="bar">
+    <label>Denumire societate:</label>
+    <input type="text" id="denumire" placeholder="ex: SC FIRMA SRL" style="width:260px" oninput="saveData()">
+    <div class="ex-sep" style="width:1px;height:20px;background:#DDD;margin:0 4px"></div>
+    <label>An precedent:</label>
+    <input type="text" id="yr-p" style="width:58px" value="2023" oninput="syncYears();saveData()">
+    <label>An curent:</label>
+    <input type="text" id="yr-c" style="width:58px" value="2024" oninput="syncYears();saveData()">
+    <div style="flex:1"></div>
+    <button class="btn btn-b btn-sm" onclick="importJSON()">&#128229; Import JSON</button>
+    <button class="btn btn-g btn-sm" onclick="exportJSON()">&#128228; Export JSON</button>
+    <button class="btn btn-n btn-sm" onclick="window.print()">&#128424; Print</button>
+  </div>
+  <div class="form-wrap">
+
+    <!-- Indicatori din bilant -->
+    <div class="form-section">
+      <div class="fsec-title">Indicatori din bilant</div>
+      <table class="form-table">
+        <thead><tr>
+          <th class="lh" style="width:50%">Denumire indicatori (lei)</th>
+          <th class="yr-p-hdr" style="width:25%">Anul precedent</th>
+          <th class="yr-c-hdr" style="width:25%">Anul curent</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="lbl">Active imobilizate - total</td>
+              <td><input type="number" id="p_ai" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_ai" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl" style="color:#1B4F9C;font-weight:700">Active circulante - total (calculat)</td>
+              <td class="calc" id="disp_p_ac">0</td>
+              <td class="calc" id="disp_c_ac">0</td></tr>
+          <tr><td class="lbl-s">Stocuri</td>
+              <td><input type="number" id="p_stoc" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_stoc" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl-s">Creante</td>
+              <td><input type="number" id="p_cr" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_cr" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl-s">Casa si conturi la banci</td>
+              <td><input type="number" id="p_db" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_db" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl">Cheltuieli in avans</td>
+              <td><input type="number" id="p_chav" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_chav" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl" style="color:#1B4F9C;font-weight:700">Total ACTIV (calculat)</td>
+              <td class="calc" id="disp_p_at">0</td>
+              <td class="calc" id="disp_c_at">0</td></tr>
+          <tr><td class="lbl">Datorii</td>
+              <td><input type="number" id="p_dat" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_dat" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl">Venituri in avans</td>
+              <td><input type="number" id="p_vav" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_vav" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl">Provizioane</td>
+              <td><input type="number" id="p_prov" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_prov" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl">Capitaluri total</td>
+              <td><input type="number" id="p_cap" min="0" placeholder="0" oninput="onInput()"></td>
+              <td><input type="number" id="c_cap" min="0" placeholder="0" oninput="onInput()"></td></tr>
+          <tr><td class="lbl-s">Capital subscris varsat</td>
+              <td><input type="number" id="p_csub" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_csub" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl-s">Patrimoniul regiei</td>
+              <td><input type="number" id="p_preg" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_preg" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl" style="color:#1B4F9C;font-weight:700">Total PASIV (calculat)</td>
+              <td class="calc" id="disp_p_pt">0</td>
+              <td class="calc" id="disp_c_pt">0</td></tr>
+          <tr><td class="lbl" style="font-weight:700">Cheie control (Activ = Pasiv)</td>
+              <td class="calc" id="disp_p_ctrl">—</td>
+              <td class="calc" id="disp_c_ctrl">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Indicatori CPP -->
+    <div class="form-section">
+      <div class="fsec-title">Indicatori din contul de profit si pierdere</div>
+      <table class="form-table">
+        <thead><tr>
+          <th class="lh" style="width:50%">Denumire indicatori (lei)</th>
+          <th class="yr-p-hdr" style="width:25%">Anul precedent</th>
+          <th class="yr-c-hdr" style="width:25%">Anul curent</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="lbl">Cifra de afaceri neta</td>
+              <td><input type="number" id="p_ca" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_ca" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl">Venituri totale</td>
+              <td><input type="number" id="p_vt" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_vt" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl">Cheltuieli totale</td>
+              <td><input type="number" id="p_ct" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_ct" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl" style="color:#888;font-style:italic">Profit brut (daca e cazul)</td>
+              <td><input type="number" id="p_pb" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_pb" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl" style="color:#888;font-style:italic">Pierdere bruta (daca e cazul)</td>
+              <td><input type="number" id="p_pieb" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_pieb" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl">Profit net (daca e cazul)</td>
+              <td><input type="number" id="p_pn" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_pn" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl">Pierdere neta (daca e cazul)</td>
+              <td><input type="number" id="p_pien" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_pien" min="0" placeholder="0" oninput="saveData()"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Date informative -->
+    <div class="form-section">
+      <div class="fsec-title">Date informative</div>
+      <table class="form-table">
+        <thead><tr>
+          <th class="lh" style="width:50%">Denumire</th>
+          <th class="yr-p-hdr" style="width:25%">Anul precedent</th>
+          <th class="yr-c-hdr" style="width:25%">Anul curent</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="lbl">Numar mediu de salariati</td>
+              <td><input type="number" id="p_sal" min="0" placeholder="0" oninput="saveData()"></td>
+              <td><input type="number" id="c_sal" min="0" placeholder="0" oninput="saveData()"></td></tr>
+          <tr><td class="lbl">Cod CAEN activitate principala</td>
+              <td><input type="text" id="p_caen" placeholder="ex: 4711" oninput="saveData()"></td>
+              <td><input type="text" id="c_caen" placeholder="ex: 4711" oninput="saveData()"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /form-wrap -->
+</div>
+
+<!-- ══════════════════ TAB: BILANT FUNCTIONAL ══════════════════ -->
+<div class="page" id="page-bilant">
+  <div id="rpt-bilant" class="rpt-hdr"></div>
+  <div class="bar">
+    <button class="btn btn-n btn-sm" onclick="window.print()">&#128424; Print</button>
+    <span style="font-size:11px;color:#666">Bilantul functional restructureaza datele din bilantul public si verifica egalitatea Activ = Pasiv.</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:55%">Indicatori (lei)</th>
+        <th class="r yr-p-hdr">Anul precedent</th>
+        <th class="r yr-c-hdr">Anul curent</th>
+      </tr></thead>
+      <tbody id="bil-body">
+        <tr><td colspan="3" style="text-align:center;color:#999;padding:24px">Apasati "Calculeaza Analiza" pentru a genera rezultatele.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="bil-ctrl"></div>
+</div>
+
+<!-- ══════════════════ TAB: ANALIZA BILANT ══════════════════ -->
+<div class="page" id="page-analiza">
+  <div id="rpt-analiza" class="rpt-hdr"></div>
+  <div class="bar">
+    <button class="btn btn-n btn-sm" onclick="window.print()">&#128424; Print</button>
+    <span style="font-size:11px;color:#666">Indicatorii marcati cu <span class="ok-badge">Bun</span> sunt la nivelul optim. <span class="err-badge">Sub optim</span> indica necesitatea atentiei.</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:38%">Indicator</th>
+        <th class="r yr-p-hdr">An precedent</th>
+        <th class="r yr-c-hdr">An curent</th>
+        <th class="r">Valoare optima</th>
+        <th>Evaluare</th>
+      </tr></thead>
+      <tbody id="analiza-body">
+        <tr><td colspan="5" style="text-align:center;color:#999;padding:24px">Apasati "Calculeaza Analiza" pentru a genera rezultatele.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: FLUX NUMERAR ══════════════════ -->
+<div class="page" id="page-flux">
+  <div id="rpt-flux" class="rpt-hdr"></div>
+  <div class="bar">
+    <button class="btn btn-n btn-sm" onclick="window.print()">&#128424; Print</button>
+    <span style="font-size:11px;color:#666">Fluxul de numerar arata cum s-au modificat disponibilitatile banesti de la inceputul la sfarsitul anului.</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:38%">Indicator</th>
+        <th class="r" style="width:15%">Valoare (lei)</th>
+        <th>Explicatii</th>
+      </tr></thead>
+      <tbody id="flux-body">
+        <tr><td colspan="3" style="text-align:center;color:#999;padding:24px">Apasati "Calculeaza Analiza" pentru a genera rezultatele.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="flux-ctrl"></div>
+</div>
+
+<!-- ══════════════════ TAB: ANALIZA STATISTICA ══════════════════ -->
+<div class="page" id="page-statistica">
+  <div id="rpt-statistica" class="rpt-hdr"></div>
+  <div class="bar">
+    <button class="btn btn-n btn-sm" onclick="window.print()">&#128424; Print</button>
+    <span style="font-size:11px;color:#666">Metoda substitutiei in lant: masoara influenta variatiei fiecarui factor asupra indicatorului, de la anul precedent la cel curent.</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:7%">Nr.</th>
+        <th style="width:32%">Indicator</th>
+        <th style="width:32%">Formula</th>
+        <th class="r" style="width:12%">Influenta</th>
+        <th>Interpretare</th>
+      </tr></thead>
+      <tbody id="stat-body">
+        <tr><td colspan="5" style="text-align:center;color:#999;padding:24px">Apasati "Calculeaza Analiza" pentru a genera rezultatele.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: DEFINITII ══════════════════ -->
+<div class="page" id="page-definitii">
+  <div class="pg-title">Definitii termeni contabili si financiari</div>
+  <div class="tbl-wrap">
+    <div id="def-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ TAB: BENCHMARKING SECTORIAL ══════════════════ -->
+<div class="page" id="page-benchmark">
+  <div id="bench-info-bar" class="bench-info-bar" style="display:none"></div>
+  <div id="bench-no-data" style="flex:1;display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;text-align:center;padding:20px">
+    Apasati &ldquo;Calculeaza Analiza&rdquo; si completati codul CAEN in &ldquo;Date informative&rdquo; pentru a genera benchmarking-ul sectorial.
+  </div>
+  <div id="bench-charts" class="bench-charts-grid" style="display:none">
+    <div class="bench-chart-card">
+      <div class="bench-card-hdr">&#127919; Radar &mdash; Firma vs. Sector (scoruri normalizate 0&ndash;100)</div>
+      <div class="bench-card-body"><canvas id="chart-radar"></canvas></div>
+    </div>
+    <div class="bench-chart-card">
+      <div class="bench-card-hdr">&#128202; Indicatori cheie &mdash; Firma vs. Sector</div>
+      <div class="bench-card-body"><canvas id="chart-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="tbl-wrap" id="bench-tbl-wrap" style="display:none">
+    <table>
+      <thead><tr>
+        <th style="width:32%">Indicator</th>
+        <th class="r" style="width:14%">Firma (an curent)</th>
+        <th class="r" style="width:14%">Mediana sector</th>
+        <th class="r" style="width:14%">Media nationala</th>
+        <th>Pozitionare fata de sector</th>
+      </tr></thead>
+      <tbody id="bench-table-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="sbar">
+  <span class="sbar-s" id="sb-firma">Nicio firma</span>
+  <span class="sbar-s" id="sb-activ">Activ: —</span>
+  <span class="sbar-s" id="sb-pasiv">Pasiv: —</span>
+  <span class="sbar-s" id="sb-pnet">Patrimoniu net: —</span>
+  <span class="sbar-s" id="sb-ctrl">Cheie control: —</span>
+</div>
+
+<input type="file" id="file-import" accept=".json" style="display:none" onchange="onImport(event)">
+
+<script>
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+const n = v => parseFloat(v) || 0;
+
+function fmt(v, dec) {
+  dec = dec !== undefined ? dec : 0;
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  return v.toLocaleString('ro-RO', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
+
+function fmtPct(v) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  return (v * 100).toFixed(2) + '%';
+}
+
+function fmtZ(v) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  return v.toFixed(1) + ' zile';
+}
+
+function safe(num, den) {
+  if (!den || !isFinite(den) || den === 0) return null;
+  const r = num / den;
+  return isFinite(r) ? r : null;
+}
+
+function safeSub(a, b) {
+  if (a === null || b === null) return null;
+  return a - b;
+}
+
+function signFmt(v, type) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  const sign = v >= 0 ? '+' : '';
+  const cls = v >= 0 ? 'inf-pos' : 'inf-neg';
+  let str;
+  if (type === 'lei') str = sign + fmt(v) + ' lei';
+  else if (type === 'pct') str = sign + (v * 100).toFixed(2) + '%';
+  else if (type === 'zile') str = sign + v.toFixed(1) + ' zile';
+  else str = sign + fmt(v, 2);
+  return `<span class="${cls}">${str}</span>`;
+}
+
+// ═══════════════════════════════════════════════
+// DATA MODEL
+// ═══════════════════════════════════════════════
+const NUM_FIELDS = ['ai','stoc','cr','db','chav','dat','vav','prov','cap','csub','preg',
+                    'ca','vt','ct','pb','pieb','pn','pien','sal'];
+
+function readForm() {
+  const d = { denumire: g('denumire').value.trim(), cif: g('cif-input').value.trim(),
+              yr_p: g('yr-p').value.trim(), yr_c: g('yr-c').value.trim(), p: {}, c: {} };
+  for (const f of NUM_FIELDS) {
+    d.p[f] = n(g('p_'+f)?.value);
+    d.c[f] = n(g('c_'+f)?.value);
+  }
+  d.p.caen = g('p_caen')?.value || '';
+  d.c.caen = g('c_caen')?.value || '';
+  return d;
+}
+
+function fillForm(d) {
+  sv('denumire', d.denumire || '');
+  sv('cif-input', d.cif || '');
+  sv('yr-p', d.yr_p || (new Date().getFullYear() - 1));
+  sv('yr-c', d.yr_c || new Date().getFullYear());
+  for (const f of NUM_FIELDS) {
+    sv('p_'+f, d.p?.[f] ?? '');
+    sv('c_'+f, d.c?.[f] ?? '');
+  }
+  sv('p_caen', d.p?.caen || '');
+  sv('c_caen', d.c?.caen || '');
+  syncYears();
+  refreshDerived();
+}
+
+function g(id) { return document.getElementById(id); }
+function sv(id, val) { const el = g(id); if (el) el.value = val; }
+
+function saveData() { localStorage.setItem('af_data', JSON.stringify(readForm())); }
+function loadData() {
+  try {
+    const s = localStorage.getItem('af_data');
+    if (s) fillForm(JSON.parse(s));
+  } catch(e) {}
+}
+
+// ── Sync year labels to all column headers ──
+function syncYears() {
+  const yp = g('yr-p').value || 'An precedent';
+  const yc = g('yr-c').value || 'An curent';
+  document.querySelectorAll('.yr-p-hdr').forEach(el => el.textContent = yp);
+  document.querySelectorAll('.yr-c-hdr').forEach(el => el.textContent = yc);
+}
+
+// ── Update report header on each result page ──
+function updateRptHeaders() {
+  const firma = g('denumire').value.trim() || 'Firma neinregistrata';
+  const cif   = g('cif-input').value.trim();
+  const yp    = g('yr-p').value || 'An precedent';
+  const yc    = g('yr-c').value || 'An curent';
+  const date  = new Date().toLocaleDateString('ro-RO');
+  const meta  = `${cif ? 'CIF: ' + cif + ' | ' : ''}An precedent: ${yp} | An curent: ${yc} | Generat: ${date}`;
+  ['rpt-bilant','rpt-analiza','rpt-flux','rpt-statistica'].forEach(id => {
+    const el = g(id);
+    if (!el) return;
+    el.innerHTML = `<div class="rpt-hdr-firma">${firma}</div><div class="rpt-hdr-meta">${meta}</div>`;
+    el.classList.add('has-data');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// ENRICH — compute derived fields
+// ═══════════════════════════════════════════════
+function enrich(x) {
+  x = Object.assign({}, x);
+  x.cr_total  = n(x.cr) + n(x.chav);               // Bug3: creante + cheltuieli in avans
+  x.ac        = n(x.stoc) + x.cr_total + n(x.db);  // Bug3: AC include chav via cr_total
+  x.at        = n(x.ai) + x.ac;                     // Bug3: chav deja in ac
+  x.dat_total = n(x.dat) + n(x.vav) + n(x.prov);   // Bug2: datorii totale bilant functional
+  x.pt        = n(x.cap) + x.dat_total;
+  x.cp        = n(x.cap);
+  x.pn_calc   = n(x.pn) - n(x.pien);
+  return x;
+}
+
+// ═══════════════════════════════════════════════
+// LIVE UPDATE (during typing)
+// ═══════════════════════════════════════════════
+function onInput() {
+  saveData();
+  refreshDerived();
+}
+
+function refreshDerived() {
+  const d = readForm();
+  const p = enrich(d.p);
+  const c = enrich(d.c);
+
+  g('disp_p_ac').textContent = fmt(p.ac);
+  g('disp_c_ac').textContent = fmt(c.ac);
+  g('disp_p_at').textContent = fmt(p.at);
+  g('disp_c_at').textContent = fmt(c.at);
+  g('disp_p_pt').textContent = fmt(p.pt);
+  g('disp_c_pt').textContent = fmt(c.pt);
+
+  const okP = p.at > 0 && Math.abs(p.at - p.pt) < 2;
+  const okC = c.at > 0 && Math.abs(c.at - c.pt) < 2;
+  g('disp_p_ctrl').innerHTML = p.at > 0 ? (okP ? '<span class="ok-badge">OK</span>' : '<span class="err-badge">EROARE</span>') : '—';
+  g('disp_c_ctrl').innerHTML = c.at > 0 ? (okC ? '<span class="ok-badge">OK</span>' : '<span class="err-badge">EROARE</span>') : '—';
+
+  // Status bar live update
+  g('sb-firma').textContent = d.denumire || 'Nicio firma';
+  g('sb-activ').textContent = 'Activ: ' + fmt(c.at) + ' lei';
+  g('sb-pasiv').textContent = 'Pasiv: ' + fmt(c.pt) + ' lei';
+  g('sb-pnet').textContent = 'Patrimoniu net: ' + fmt(c.at - c.dat_total) + ' lei';
+  g('sb-ctrl').textContent = c.at > 0 ? (okC ? 'Cheie control: OK' : 'Cheie control: EROARE') : 'Cheie control: —';
+  g('hdr-sub').textContent = d.denumire || 'Introduceti datele din bilantul public pentru a incepe analiza';
+}
+
+function resetDate() {
+  if (!confirm('Stergi toate datele introduse?')) return;
+  localStorage.removeItem('af_data');
+  fillForm({p:{},c:{}});
+  const empty = '<tr><td colspan="9" style="text-align:center;color:#999;padding:24px">Apasati "Calculeaza Analiza" pentru a genera rezultatele.</td></tr>';
+  g('bil-body').innerHTML = empty;
+  g('analiza-body').innerHTML = empty;
+  g('flux-body').innerHTML = empty;
+  g('stat-body').innerHTML = empty;
+  g('bil-ctrl').innerHTML = '';
+  g('flux-ctrl').innerHTML = '';
+  g('bench-no-data').style.display = 'flex';
+  g('bench-no-data').textContent = 'Apasati "Calculeaza Analiza" si completati codul CAEN pentru a genera benchmarking-ul sectorial.';
+  g('bench-charts').style.display = 'none';
+  g('bench-tbl-wrap').style.display = 'none';
+  g('bench-info-bar').style.display = 'none';
+  if (_chartR) { _chartR.destroy(); _chartR = null; }
+  if (_chartB) { _chartB.destroy(); _chartB = null; }
+}
+
+// ═══════════════════════════════════════════════
+// MAIN: CALCULEAZA
+// ═══════════════════════════════════════════════
+function calculeaza() {
+  const raw = readForm();
+  const p = enrich(raw.p);
+  const c = enrich(raw.c);
+  renderBilant(p, c);
+  renderAnaliza(p, c);
+  renderFlux(p, c);
+  renderStatistica(p, c);
+  renderBenchmark(c);
+  updateRptHeaders();
+  showTab('bilant');
+}
+
+// ═══════════════════════════════════════════════
+// BILANT FUNCTIONAL
+// ═══════════════════════════════════════════════
+function renderBilant(p, c) {
+  const rows = [
+    { l:'ACTIV TOTAL, din care:', p:p.at, c:c.at, sec:true },
+    { l:'Active imobilizate', p:p.ai, c:c.ai },
+    { l:'Active circulante - total, din care:', p:p.ac, c:c.ac },
+    { l:'Stocuri', p:p.stoc, c:c.stoc, ind:true },
+    { l:'Creante (incl. cheltuieli in avans)', p:p.cr_total, c:c.cr_total, ind:true },
+    { l:'Casa si conturi la banci', p:p.db, c:c.db, ind:true },
+    { sp:true },
+    { l:'PASIV TOTAL, din care:', p:p.pt, c:c.pt, sec:true },
+    { l:'Capital propriu', p:p.cp, c:c.cp },
+    { l:'Datorii totale (incl. ven. avans + prov.)', p:p.dat_total, c:c.dat_total },
+    { sp:true },
+    { l:'Patrimoniu net (Activ - Datorii totale)', p:p.at-p.dat_total, c:c.at-c.dat_total, bold:true },
+    { sp:true },
+    { l:'Venituri totale', p:p.vt, c:c.vt },
+    { l:'Cheltuieli totale', p:p.ct, c:c.ct },
+    { l:'Profit net / (Pierdere neta)', p:p.pn_calc, c:c.pn_calc, pnl:true },
+    { sp:true },
+    { l:'Numar de salariati', p:p.sal, c:c.sal },
+    { sp:true },
+    { l:'Cifra de control bilant (Activ = Pasiv)', p:null, c:null, ctrl:true },
+  ];
+
+  let html = '';
+  for (const r of rows) {
+    if (r.sp) { html += '<tr class="row-sp"><td colspan="3"></td></tr>'; continue; }
+    if (r.ctrl) {
+      const okP = p.at > 0 && Math.abs(p.at - p.pt) < 2;
+      const okC = c.at > 0 && Math.abs(c.at - c.pt) < 2;
+      html += `<tr class="row-sec"><td><b>${r.l}</b></td>
+        <td class="r">${p.at > 0 ? (okP ? '<span class="ok-badge">OK</span>' : '<span class="err-badge">EROARE</span>') : '—'}</td>
+        <td class="r">${c.at > 0 ? (okC ? '<span class="ok-badge">OK</span>' : '<span class="err-badge">EROARE</span>') : '—'}</td></tr>`;
+      continue;
+    }
+    const cls = r.sec ? 'row-sec' : '';
+    const ind = r.ind ? 'style="padding-left:28px"' : '';
+    const bold = r.bold || r.sec;
+    const pVal = bold ? `<b>${fmt(r.p)}</b>` : fmt(r.p);
+    let cValHtml;
+    if (r.pnl) {
+      cValHtml = `<td class="r ${r.c >= 0 ? 'pos' : 'neg'}">${fmt(r.c)}</td>`;
+    } else {
+      cValHtml = `<td class="r">${bold ? `<b>${fmt(r.c)}</b>` : fmt(r.c)}</td>`;
+    }
+    html += `<tr class="${cls}"><td ${ind}>${r.l}</td><td class="r">${pVal}</td>${cValHtml}</tr>`;
+  }
+  g('bil-body').innerHTML = html;
+
+  const okP = p.at > 0 && Math.abs(p.at - p.pt) < 2;
+  const okC = c.at > 0 && Math.abs(c.at - c.pt) < 2;
+  const allOk = okP && okC;
+  g('bil-ctrl').innerHTML = `
+    <div class="ctrl-bar ${allOk ? 'ctrl-ok' : 'ctrl-err'}">
+      <div class="ctrl-icon">${allOk ? '&#10003; OK' : '&#10007; EROARE'}</div>
+      <div class="ctrl-body">
+        <b>An precedent:</b>&nbsp; Activ = ${fmt(p.at)} lei | Pasiv = ${fmt(p.pt)} lei &mdash; ${okP ? 'OK' : 'Diferenta: ' + fmt(Math.abs(p.at - p.pt)) + ' lei'}
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <b>An curent:</b>&nbsp; Activ = ${fmt(c.at)} lei | Pasiv = ${fmt(c.pt)} lei &mdash; ${okC ? 'OK' : 'Diferenta: ' + fmt(Math.abs(c.at - c.pt)) + ' lei'}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// ANALIZA BILANT — 18 indicatori
+// ═══════════════════════════════════════════════
+function calcInd(x) {
+  return {
+    pnet:  x.at - x.dat_total,                         // Bug2
+    lg:    safe(x.ac, x.dat_total),                    // Bug2+3
+    lc:    safe(x.cr_total + n(x.db), x.dat_total),   // Bug2+3
+    li:    safe(n(x.db), x.dat_total),                 // Bug2
+    rai:   safe(n(x.ai) * 360, n(x.vt)),              // Bug1: overridden in renderAnaliza pt an curent
+    rstoc: safe(n(x.stoc) * 360, n(x.vt)),
+    rcr:   safe(x.cr_total * 360, n(x.vt)),           // Bug3
+    rdb:   safe(n(x.db) * 360, n(x.vt)),
+    rdat:  safe(x.dat_total * 360, n(x.vt)),          // Bug2
+    sac:   safe(x.ac, x.at),
+    sai:   safe(n(x.ai), x.at),
+    sdat:  safe(x.dat_total, x.pt),                   // Bug2
+    scp:   safe(x.cp, x.pt),
+    rpro:  safe(x.pn_calc, n(x.vt)),
+    solv:  safe(x.at, x.dat_total),                   // Bug2
+    gind:  safe(x.dat_total, x.cp),                   // Bug2
+    rcp:   safe(x.pn_calc, x.cp),
+    ract:  safe(x.at - x.dat_total, x.at)             // Bug2
+  };
+}
+
+function renderAnaliza(p, c) {
+  const pi = calcInd(p), ci = calcInd(c);
+
+  // Bug1: viteze de rotatie folosesc media celor 2 ani impartit la veniturile anului curent
+  ci.rai   = safe((n(p.ai)        + n(c.ai))        * 360, n(c.vt) * 2);
+  ci.rstoc = safe((n(p.stoc)      + n(c.stoc))      * 360, n(c.vt) * 2);
+  ci.rcr   = safe((p.cr_total     + c.cr_total)     * 360, n(c.vt) * 2);
+  ci.rdb   = safe((n(p.db)        + n(c.db))        * 360, n(c.vt) * 2);
+  ci.rdat  = safe((p.dat_total    + c.dat_total)    * 360, n(c.vt) * 2);
+
+  const defs = [
+    { k:'pnet', l:'Patrimoniu net',                         opt:null,  fmtp: v=>fmt(v)+' lei',  unit:'lei' },
+    { k:'lg',   l:'Lichiditate generala',                   opt:0.42,  fmtp: fmtPct },
+    { k:'lc',   l:'Lichiditate curenta',                    opt:0.30,  fmtp: fmtPct },
+    { k:'li',   l:'Lichiditate imediata',                   opt:0.05,  fmtp: fmtPct },
+    { k:'rai',  l:'Viteza rotatie active imobilizate',      opt:null,  fmtp: fmtZ },
+    { k:'rstoc',l:'Viteza rotatie stocuri',                 opt:null,  fmtp: fmtZ },
+    { k:'rcr',  l:'Viteza rotatie creante',                 opt:null,  fmtp: fmtZ },
+    { k:'rdb',  l:'Viteza rotatie disponibilitati',         opt:null,  fmtp: fmtZ },
+    { k:'rdat', l:'Viteza rotatie datorii',                 opt:null,  fmtp: fmtZ },
+    { k:'sac',  l:'Rata structura active circulante',       opt:0.30,  fmtp: fmtPct },
+    { k:'sai',  l:'Rata structura active imobilizate',      opt:0.70,  fmtp: fmtPct },
+    { k:'sdat', l:'Rata structura datorii',                 opt:0.70,  fmtp: fmtPct, inv:true },
+    { k:'scp',  l:'Rata structura capitaluri proprii',      opt:0.30,  fmtp: fmtPct },
+    { k:'rpro', l:'Rata profitului',                        opt:'rata dobanda BNR', fmtp: fmtPct },
+    { k:'solv', l:'Solvabilitate generala',                 opt:1.5,   fmtp: v=>isFinite(v)?v.toFixed(2):'—' },
+    { k:'gind', l:'Grad de indatorare',                     opt:2,     fmtp: v=>isFinite(v)?v.toFixed(2):'—', inv:true },
+    { k:'rcp',  l:'Rentabilitate capital propriu',          opt:'rata dobanda BNR', fmtp: fmtPct },
+    { k:'ract', l:'Rentabilitate active',                   opt:'rata dobanda BNR', fmtp: fmtPct }
+  ];
+
+  let html = '';
+  for (const d of defs) {
+    const pv = pi[d.k], cv = ci[d.k];
+    const pvStr = d.fmtp(pv);
+    const cvStr = d.fmtp(cv);
+    const optStr = typeof d.opt === 'number' ? d.fmtp(d.opt) : (d.opt || '—');
+
+    let eval_html = '—';
+    let cvCls = '';
+    if (typeof d.opt === 'number' && cv !== null && isFinite(cv)) {
+      const good = d.inv ? cv <= d.opt : cv >= d.opt;
+      eval_html = good ? '<span class="ok-badge">Bun</span>' : '<span class="err-badge">Sub optim</span>';
+      cvCls = good ? 'pos' : 'neg';
+    }
+
+    html += `<tr>
+      <td>${d.l}</td>
+      <td class="r">${pvStr}</td>
+      <td class="r ${cvCls}">${cvStr}</td>
+      <td class="r">${optStr}</td>
+      <td>${eval_html}</td>
+    </tr>`;
+  }
+  g('analiza-body').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// FLUX NUMERAR
+// ═══════════════════════════════════════════════
+function renderFlux(p, c) {
+  const disp_inc   = n(p.db);
+  const d_ai       = n(c.ai) - n(p.ai);
+  const d_stoc     = n(c.stoc) - n(p.stoc);
+  const d_cr       = c.cr_total - p.cr_total;          // Bug3: incl. cheltuieli in avans
+  const flux_op    = n(c.cap) - n(p.cap);
+  const d_dat      = c.dat_total - p.dat_total;        // Bug2: incl. ven.avans + provizioane
+  const disp_calc  = disp_inc - d_ai - d_stoc - d_cr + flux_op + d_dat;
+  const disp_real  = n(c.db);
+  const ctrlOk     = Math.abs(disp_calc - disp_real) < 2;
+
+  function explAI(v)   { return v > 0 ? '+ Investitii mai mari decat amortizarea (iesire de numerar)' : v < 0 ? '+ Dezinvestitii — sursa de numerar (reducere imobilizari)' : 'Fara variatie active imobilizate'; }
+  function explStoc(v) { return v > 0 ? '- Cresterea stocurilor consuma numerar (imobilizare crescuta)' : v < 0 ? '+ Scaderea stocurilor elibereaza numerar' : 'Fara variatie stocuri'; }
+  function explCr(v)   { return v > 0 ? '- Cresterea creantelor consuma numerar (facturi neincasate)' : v < 0 ? '+ Scaderea creantelor — incasari mai bune' : 'Fara variatie creante'; }
+  function explOp(v)   { return v > 0 ? '+ Cresterea capitalului propriu (profit retinut / aport capital)' : v < 0 ? '- Scaderea capitalului propriu (pierdere / dividende distribuite)' : 'Fara variatie capital propriu'; }
+  function explDat(v)  { return v > 0 ? '+ Cresterea datoriilor — finantare externa suplimentara' : v < 0 ? '- Rambursare datorii (iesire de numerar)' : 'Fara variatie datorii'; }
+
+  const rows = [
+    { l:'Disponibilitati banesti la inceputul anului', v:disp_inc,  e:'Valoarea "Casa si conturi la banci" din bilantzul anului precedent', bold:true },
+    { l:'Variatie active imobilizate',                 v:-d_ai,     e:explAI(d_ai) },
+    { l:'Variatie stocuri',                            v:-d_stoc,   e:explStoc(d_stoc) },
+    { l:'Variatie creante',                            v:-d_cr,     e:explCr(d_cr) },
+    { l:'Flux operational (variatie capital propriu)', v:flux_op,   e:explOp(flux_op), sec:true },
+    { l:'Variatie datorii',                            v:d_dat,     e:explDat(d_dat) },
+    { sp:true },
+    { l:'Disponibilitati calculate la sfarsitul anului', v:disp_calc, e:'Rezultatul calculului fluxului de numerar', bold:true },
+    { l:'Disponibilitati din bilant (an curent)',        v:disp_real, e:'Valoarea "Casa si conturi la banci" din bilantzul anului curent (valoare de referinta)', bold:true },
+  ];
+
+  let html = '';
+  for (const r of rows) {
+    if (r.sp) { html += '<tr class="row-sp"><td colspan="3"></td></tr>'; continue; }
+    const cls = r.sec ? 'row-sec' : '';
+    const lbl = r.bold ? `<b>${r.l}</b>` : r.l;
+    const vCls = r.v > 0 ? 'pos' : r.v < 0 ? 'neg' : '';
+    html += `<tr class="${cls}"><td>${lbl}</td>
+      <td class="r ${vCls}">${fmt(r.v)}</td>
+      <td style="font-size:11px;color:#555">${r.e}</td></tr>`;
+  }
+  g('flux-body').innerHTML = html;
+
+  g('flux-ctrl').innerHTML = `
+    <div class="ctrl-bar ${ctrlOk ? 'ctrl-ok' : 'ctrl-err'}">
+      <div class="ctrl-icon">${ctrlOk ? '&#10003; OK' : '&#10007; DIFERENTA'}</div>
+      <div class="ctrl-body">
+        ${ctrlOk
+          ? `<b>Fluxul de numerar se inchide corect.</b> Disponibilitati calculate = ${fmt(disp_calc)} lei = Disponibilitati bilant = ${fmt(disp_real)} lei.`
+          : `Disponibilitati calculate: <b>${fmt(disp_calc)} lei</b> | Disponibilitati bilant: <b>${fmt(disp_real)} lei</b> | Diferenta: <b>${fmt(Math.abs(disp_calc - disp_real))} lei</b>. Verifica datele introduse.`
+        }
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// ANALIZA STATISTICA — substitutie in lant
+// ═══════════════════════════════════════════════
+function renderStatistica(p0, c1) {
+  const AI0=n(p0.ai), AI1=n(c1.ai);
+  const S0=n(p0.stoc), S1=n(c1.stoc);
+  const CR0=p0.cr_total, CR1=c1.cr_total;   // Bug3: creante + cheltuieli in avans
+  const DB0=n(p0.db), DB1=n(c1.db);
+  const D0=p0.dat_total, D1=c1.dat_total;   // Bug2: datorii + ven.avans + provizioane
+  const AC0=p0.ac, AC1=c1.ac;
+  const AT0=p0.at, AT1=c1.at;
+  const PT0=p0.pt, PT1=c1.pt;
+  const CP0=p0.cp, CP1=c1.cp;
+  const VT0=n(p0.vt), VT1=n(c1.vt);
+  const PN0=p0.pn_calc, PN1=c1.pn_calc;
+
+  const rows = [];
+  const M = (nr, label, formula, val, main, expl) => {
+    if (main === true) rows.push({nr, label, formula, val, main: true});
+    else rows.push({nr, label, formula, val, type: main||'pct', expl: expl||''});
+  };
+
+  // 1. Patrimoniu net
+  M('1','Patrimoniu net','AI + AC - D', fmt(AT1-D1)+' lei', true);
+  M('1.1','Influenta activelor imobilizate','(AI₁+AC₀−D₀)−(AI₀+AC₀−D₀)',(AI1+AC0-D0)-(AI0+AC0-D0),'lei','Cresterea/scaderea activelor imobilizate in patrimoniul net');
+  M('1.2','Influenta activelor circulante','(AI₁+AC₁−D₀)−(AI₁+AC₀−D₀)',(AI1+AC1-D0)-(AI1+AC0-D0),'lei','Cresterea/scaderea activelor circulante in patrimoniul net');
+  M('1.3','Influenta datoriilor','(AI₁+AC₁−D₁)−(AI₁+AC₁−D₀)',(AI1+AC1-D1)-(AI1+AC1-D0),'lei','Cresterea datoriilor reduce patrimoniul net');
+
+  // 2. Lichiditate generala
+  M('2','Lichiditate generala','(S+CR+DB)/D', fmtPct(safe(AC1,D1)), true);
+  M('2.1','Influenta stocurilor','(S₁+CR₀+DB₀)/D₀−baza',safeSub(safe(S1+CR0+DB0,D0),safe(S0+CR0+DB0,D0)),'pct','Influenta stocurilor in lichiditatea generala');
+  M('2.2','Influenta creantelor','(S₁+CR₁+DB₀)/D₀−precedent',safeSub(safe(S1+CR1+DB0,D0),safe(S1+CR0+DB0,D0)),'pct','Influenta creantelor in lichiditatea generala');
+  M('2.3','Influenta disponibilitatilor','(S₁+CR₁+DB₁)/D₀−precedent',safeSub(safe(S1+CR1+DB1,D0),safe(S1+CR1+DB0,D0)),'pct','Influenta disponibilitatilor in lichiditatea generala');
+
+  // 3. Lichiditate curenta
+  M('3','Lichiditate curenta','(CR+DB)/D', fmtPct(safe(CR1+DB1,D1)), true);
+  M('3.1','Influenta creantelor','(CR₁+DB₀)/D₀−baza',safeSub(safe(CR1+DB0,D0),safe(CR0+DB0,D0)),'pct','Influenta creantelor in lichiditatea curenta');
+  M('3.2','Influenta disponibilitatilor','(CR₁+DB₁)/D₀−precedent',safeSub(safe(CR1+DB1,D0),safe(CR1+DB0,D0)),'pct','Influenta disponibilitatilor in lichiditatea curenta');
+
+  // 4. Lichiditate imediata
+  M('4','Lichiditate imediata','DB/D', fmtPct(safe(DB1,D1)), true);
+  M('4.1','Influenta disponibilitatilor','(DB₁−DB₀)/D₀',safe(DB1-DB0,D0),'pct','Influenta disponibilitatilor in lichiditatea imediata');
+
+  // 5. Viteza rotatie active imobilizate — Bug1: formula medie 2 ani
+  M('5','Viteza rotatie active imobilizate','(AI₀+AI₁)×360/(VT₁×2)', fmtZ(VT1?(AI0+AI1)*360/(VT1*2):null), true);
+  M('5.1','Influenta activelor imobilizate','(AI₁−AI₀)×360/VT₀',VT0?(AI1-AI0)*360/VT0:null,'zile','Zile in plus/minus de imobilizare in active fixe');
+
+  // 6. Viteza rotatie stocuri — Bug1: formula medie 2 ani
+  M('6','Viteza rotatie stocuri','(S₀+S₁)×360/(VT₁×2)', fmtZ(VT1?(S0+S1)*360/(VT1*2):null), true);
+  M('6.1','Influenta stocurilor','(S₁−S₀)×360/VT₀',VT0?(S1-S0)*360/VT0:null,'zile','Zile in plus/minus de imobilizare in stocuri');
+
+  // 7. Viteza rotatie creante — Bug1+3: formula medie 2 ani, creante incl. chav
+  M('7','Viteza rotatie creante','(CR₀+CR₁)×360/(VT₁×2)', fmtZ(VT1?(CR0+CR1)*360/(VT1*2):null), true);
+  M('7.1','Influenta creantelor','(CR₁−CR₀)×360/VT₀',VT0?(CR1-CR0)*360/VT0:null,'zile','Zile in plus/minus de recuperare a creantelor');
+
+  // 8. Viteza rotatie disponibilitati — Bug1: formula medie 2 ani
+  M('8','Viteza rotatie disponibilitati','(DB₀+DB₁)×360/(VT₁×2)', fmtZ(VT1?(DB0+DB1)*360/(VT1*2):null), true);
+  M('8.1','Influenta disponibilitatilor','(DB₁−DB₀)×360/VT₀',VT0?(DB1-DB0)*360/VT0:null,'zile','Zile in plus/minus de imobilizare in disponibilitati');
+
+  // 9. Viteza rotatie datorii — Bug1+2: formula medie 2 ani, datorii totale
+  M('9','Viteza rotatie datorii','(D₀+D₁)×360/(VT₁×2)', fmtZ(VT1?(D0+D1)*360/(VT1*2):null), true);
+  M('9.1','Influenta datoriilor','(D₁−D₀)×360/VT₀',VT0?(D1-D0)*360/VT0:null,'zile','Zile in plus/minus de creditare de catre terti');
+
+  // 10. Rata structura active circulante
+  M('10','Rata structura active circulante','AC/AT', fmtPct(safe(AC1,AT1)), true);
+  M('10.1','Influenta stocurilor','(S₁+CR₀+DB₀)/AT₀−baza',safeSub(safe(S1+CR0+DB0,AT0),safe(S0+CR0+DB0,AT0)),'pct','');
+  M('10.2','Influenta creantelor','(S₁+CR₁+DB₀)/AT₀−precedent',safeSub(safe(S1+CR1+DB0,AT0),safe(S1+CR0+DB0,AT0)),'pct','');
+  M('10.3','Influenta disponibilitatilor','(S₁+CR₁+DB₁)/AT₀−precedent',safeSub(safe(S1+CR1+DB1,AT0),safe(S1+CR1+DB0,AT0)),'pct','');
+
+  // 11. Rata structura active imobilizate
+  M('11','Rata structura active imobilizate','AI/AT', fmtPct(safe(AI1,AT1)), true);
+  M('11.1','Influenta activelor imobilizate','(AI₁−AI₀)/AT₀',safe(AI1-AI0,AT0),'pct','');
+
+  // 12. Rata structura datorii
+  M('12','Rata structura datorii','D/PT', fmtPct(safe(D1,PT1)), true);
+  M('12.1','Influenta datoriilor','(D₁−D₀)/PT₀',safe(D1-D0,PT0),'pct','');
+
+  // 13. Rata structura capitaluri proprii
+  M('13','Rata structura capitaluri proprii','CP/PT', fmtPct(safe(CP1,PT1)), true);
+  M('13.1','Influenta capitalului propriu','(CP₁−CP₀)/PT₀',safe(CP1-CP0,PT0),'pct','');
+
+  // 14. Rata profitului
+  M('14','Rata profitului','PN/VT', fmtPct(safe(PN1,VT1)), true);
+  M('14.1','Influenta profitului net','(PN₁−PN₀)/VT₀',safe(PN1-PN0,VT0),'pct','');
+
+  // 15. Solvabilitate generala
+  M('15','Solvabilitate generala','AT/D', D1?fmt(AT1/D1,2):'—', true);
+  M('15.1','Influenta variatiei activelor','(AT₁−AT₀)/D₀',safe(AT1-AT0,D0),'raw','');
+
+  // 16. Grad de indatorare
+  M('16','Grad de indatorare','D/CP', CP1?fmt(D1/CP1,2):'—', true);
+  M('16.1','Influenta variatiei datoriilor','(D₁−D₀)/CP₀',safe(D1-D0,CP0),'raw','');
+
+  // 17. Rentabilitate capital propriu
+  M('17','Rentabilitate capital propriu','PN/CP', fmtPct(safe(PN1,CP1)), true);
+  M('17.1','Influenta profitului net','(PN₁−PN₀)/CP₀',safe(PN1-PN0,CP0),'pct','');
+
+  // 18. Rentabilitate active
+  M('18','Rentabilitate active','(AT-D)/AT', fmtPct(safe(AT1-D1,AT1)), true);
+  M('18.1','Influenta variatiei patrimoniului net','[(AT₁-D₁)−(AT₀-D₀)]/AT₀',safe((AT1-D1)-(AT0-D0),AT0),'pct','');
+
+  let html = '';
+  for (const r of rows) {
+    if (r.main === true) {
+      html += `<tr class="stat-main">
+        <td><b>${r.nr}</b></td><td><b>${r.label}</b></td>
+        <td style="font-size:11px;color:#5566AA">${r.formula}</td>
+        <td class="r"><b>${r.val}</b></td><td></td></tr>`;
+    } else {
+      const type = r.type || 'pct';
+      const expl = r.expl || '';
+      const numVal = r.val;
+      const vHtml = signFmt(numVal, type);
+      html += `<tr>
+        <td style="color:#999;font-size:11px;padding-left:16px">${r.nr}</td>
+        <td style="padding-left:18px;font-size:11px">${r.label}</td>
+        <td style="font-size:10px;color:#888;font-style:italic">${r.formula}</td>
+        <td class="r">${vHtml}</td>
+        <td style="font-size:11px;color:#555">${expl}</td></tr>`;
+    }
+  }
+  g('stat-body').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// BENCHMARKING SECTORIAL
+// ═══════════════════════════════════════════════
+// Mediane orientative per diviziune CAEN (2 cifre)
+// Sursa: structura date MFinante / ONRC, agregate pe sectoare
+// Indicatori: lg=lich.generala, lc=lich.curenta, li=lich.imediata,
+//   rpro=rata profit, gind=grad indatorare, rcp=rent.cap.propriu,
+//   solv=solvabilitate, sdat=struct.datorii, scp=struct.cap.propriu,
+//   rstoc/rcr/rdat = viteze rotatie (zile)
+const NAT = {name:'Media nationala',lg:1.45,lc:0.85,li:0.35,rpro:0.035,gind:1.20,rcp:0.085,solv:1.85,sdat:0.52,scp:0.48,rstoc:65,rcr:75,rdat:80};
+const BENCH = {
+  '01':{name:'Agricultura, vanatoare si servicii anexe',lg:1.60,lc:0.60,li:0.25,rpro:0.040,gind:0.90,rcp:0.075,solv:2.10,sdat:0.45,scp:0.55,rstoc:120,rcr:60,rdat:70},
+  '02':{name:'Silvicultura si exploatare forestiera',lg:1.75,lc:0.70,li:0.30,rpro:0.035,gind:0.85,rcp:0.065,solv:2.20,sdat:0.43,scp:0.57,rstoc:95,rcr:55,rdat:65},
+  '03':{name:'Pescuit si acvacultura',lg:1.55,lc:0.62,li:0.28,rpro:0.038,gind:0.92,rcp:0.072,solv:2.05,sdat:0.44,scp:0.56,rstoc:115,rcr:58,rdat:68},
+  '05':{name:'Extractia carbunelui',lg:1.50,lc:0.78,li:0.38,rpro:0.050,gind:0.88,rcp:0.095,solv:2.05,sdat:0.45,scp:0.55,rstoc:75,rcr:68,rdat:72},
+  '06':{name:'Extractia petrolului si gazelor naturale',lg:1.55,lc:0.80,li:0.40,rpro:0.060,gind:0.80,rcp:0.110,solv:2.20,sdat:0.42,scp:0.58,rstoc:65,rcr:65,rdat:70},
+  '07':{name:'Extractia minereurilor metalifere',lg:1.48,lc:0.75,li:0.35,rpro:0.045,gind:0.92,rcp:0.088,solv:2.00,sdat:0.46,scp:0.54,rstoc:80,rcr:70,rdat:75},
+  '08':{name:'Alte industrii extractive',lg:1.48,lc:0.75,li:0.35,rpro:0.042,gind:0.94,rcp:0.086,solv:1.98,sdat:0.47,scp:0.53,rstoc:82,rcr:72,rdat:76},
+  '09':{name:'Activitati de servicii anexe extractiei',lg:1.42,lc:0.78,li:0.35,rpro:0.040,gind:1.00,rcp:0.085,solv:1.92,sdat:0.49,scp:0.51,rstoc:40,rcr:75,rdat:78},
+  '10':{name:'Industria alimentara',lg:1.35,lc:0.72,li:0.28,rpro:0.030,gind:1.30,rcp:0.080,solv:1.75,sdat:0.54,scp:0.46,rstoc:55,rcr:65,rdat:80},
+  '11':{name:'Fabricarea bauturilor',lg:1.45,lc:0.70,li:0.32,rpro:0.045,gind:0.95,rcp:0.095,solv:2.05,sdat:0.47,scp:0.53,rstoc:70,rcr:60,rdat:75},
+  '12':{name:'Fabricarea produselor din tutun',lg:1.45,lc:0.70,li:0.32,rpro:0.045,gind:0.95,rcp:0.095,solv:2.05,sdat:0.47,scp:0.53,rstoc:70,rcr:60,rdat:75},
+  '13':{name:'Fabricarea produselor textile',lg:1.25,lc:0.65,li:0.22,rpro:0.025,gind:1.40,rcp:0.060,solv:1.65,sdat:0.56,scp:0.44,rstoc:80,rcr:85,rdat:90},
+  '14':{name:'Fabricarea articolelor de imbracaminte',lg:1.28,lc:0.66,li:0.23,rpro:0.028,gind:1.35,rcp:0.063,solv:1.68,sdat:0.55,scp:0.45,rstoc:78,rcr:82,rdat:88},
+  '15':{name:'Fabricarea pielii si produselor din piele',lg:1.28,lc:0.66,li:0.23,rpro:0.027,gind:1.38,rcp:0.062,solv:1.68,sdat:0.56,scp:0.44,rstoc:80,rcr:84,rdat:90},
+  '16':{name:'Prelucrarea lemnului',lg:1.40,lc:0.70,li:0.28,rpro:0.030,gind:1.10,rcp:0.070,solv:1.80,sdat:0.50,scp:0.50,rstoc:75,rcr:70,rdat:78},
+  '17':{name:'Fabricarea hartiei si cartonului',lg:1.35,lc:0.72,li:0.30,rpro:0.030,gind:1.15,rcp:0.075,solv:1.78,sdat:0.51,scp:0.49,rstoc:70,rcr:72,rdat:80},
+  '18':{name:'Tiparire si reproducere',lg:1.35,lc:0.75,li:0.32,rpro:0.030,gind:1.10,rcp:0.075,solv:1.80,sdat:0.50,scp:0.50,rstoc:60,rcr:75,rdat:80},
+  '19':{name:'Fabricarea produselor de cocserie si petrol',lg:1.45,lc:0.75,li:0.35,rpro:0.035,gind:1.00,rcp:0.085,solv:1.95,sdat:0.48,scp:0.52,rstoc:55,rcr:65,rdat:72},
+  '20':{name:'Fabricarea substantelor si produselor chimice',lg:1.50,lc:0.80,li:0.35,rpro:0.040,gind:1.05,rcp:0.088,solv:1.95,sdat:0.48,scp:0.52,rstoc:65,rcr:70,rdat:75},
+  '21':{name:'Fabricarea produselor farmaceutice',lg:1.55,lc:0.85,li:0.38,rpro:0.055,gind:0.90,rcp:0.110,solv:2.10,sdat:0.45,scp:0.55,rstoc:60,rcr:65,rdat:70},
+  '22':{name:'Fabricarea produselor din cauciuc si mase plastice',lg:1.40,lc:0.72,li:0.28,rpro:0.032,gind:1.20,rcp:0.075,solv:1.82,sdat:0.52,scp:0.48,rstoc:70,rcr:72,rdat:80},
+  '23':{name:'Fabricarea altor produse din minerale nemetalice',lg:1.42,lc:0.74,li:0.30,rpro:0.035,gind:1.15,rcp:0.078,solv:1.85,sdat:0.51,scp:0.49,rstoc:68,rcr:70,rdat:78},
+  '24':{name:'Industria metalurgica',lg:1.38,lc:0.70,li:0.27,rpro:0.028,gind:1.28,rcp:0.070,solv:1.78,sdat:0.53,scp:0.47,rstoc:72,rcr:76,rdat:83},
+  '25':{name:'Fabricarea produselor metalice',lg:1.38,lc:0.70,li:0.27,rpro:0.030,gind:1.25,rcp:0.072,solv:1.80,sdat:0.53,scp:0.47,rstoc:72,rcr:75,rdat:82},
+  '26':{name:'Fabricarea calculatoarelor si echipamentelor electronice',lg:1.55,lc:0.85,li:0.38,rpro:0.045,gind:0.95,rcp:0.095,solv:2.00,sdat:0.46,scp:0.54,rstoc:55,rcr:68,rdat:72},
+  '27':{name:'Fabricarea echipamentelor electrice',lg:1.50,lc:0.80,li:0.35,rpro:0.040,gind:1.00,rcp:0.090,solv:1.95,sdat:0.48,scp:0.52,rstoc:60,rcr:70,rdat:75},
+  '28':{name:'Fabricarea masinilor si utilajelor',lg:1.42,lc:0.74,li:0.30,rpro:0.033,gind:1.15,rcp:0.078,solv:1.85,sdat:0.51,scp:0.49,rstoc:70,rcr:74,rdat:80},
+  '29':{name:'Fabricarea autovehiculelor',lg:1.30,lc:0.68,li:0.25,rpro:0.025,gind:1.35,rcp:0.065,solv:1.72,sdat:0.55,scp:0.45,rstoc:75,rcr:80,rdat:85},
+  '30':{name:'Fabricarea altor mijloace de transport',lg:1.35,lc:0.70,li:0.27,rpro:0.028,gind:1.28,rcp:0.068,solv:1.75,sdat:0.54,scp:0.46,rstoc:72,rcr:78,rdat:83},
+  '31':{name:'Fabricarea mobilei',lg:1.38,lc:0.70,li:0.27,rpro:0.030,gind:1.20,rcp:0.070,solv:1.80,sdat:0.52,scp:0.48,rstoc:72,rcr:75,rdat:82},
+  '32':{name:'Alte activitati de productie industriala',lg:1.40,lc:0.72,li:0.28,rpro:0.030,gind:1.18,rcp:0.072,solv:1.82,sdat:0.51,scp:0.49,rstoc:70,rcr:73,rdat:80},
+  '33':{name:'Repararea si instalarea masinilor si echipamentelor',lg:1.42,lc:0.78,li:0.32,rpro:0.035,gind:1.05,rcp:0.080,solv:1.85,sdat:0.49,scp:0.51,rstoc:45,rcr:75,rdat:78},
+  '35':{name:'Productia si furnizarea de energie electrica si termica',lg:1.40,lc:0.75,li:0.30,rpro:0.055,gind:0.80,rcp:0.100,solv:2.20,sdat:0.42,scp:0.58,rstoc:30,rcr:85,rdat:75},
+  '36':{name:'Captarea, tratarea si distributia apei',lg:1.55,lc:0.72,li:0.28,rpro:0.045,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:25,rcr:90,rdat:80},
+  '37':{name:'Colectarea si epurarea apelor uzate',lg:1.55,lc:0.72,li:0.28,rpro:0.045,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:25,rcr:88,rdat:80},
+  '38':{name:'Colectarea, tratarea si eliminarea deseurilor',lg:1.52,lc:0.70,li:0.28,rpro:0.042,gind:0.92,rcp:0.082,solv:2.08,sdat:0.45,scp:0.55,rstoc:28,rcr:85,rdat:80},
+  '39':{name:'Activitati si servicii de decontaminare',lg:1.50,lc:0.70,li:0.28,rpro:0.042,gind:0.93,rcp:0.082,solv:2.05,sdat:0.45,scp:0.55,rstoc:30,rcr:82,rdat:78},
+  '41':{name:'Constructia de cladiri',lg:1.22,lc:0.82,li:0.26,rpro:0.032,gind:1.55,rcp:0.072,solv:1.62,sdat:0.58,scp:0.42,rstoc:48,rcr:108,rdat:95},
+  '42':{name:'Lucrari de geniu civil',lg:1.18,lc:0.78,li:0.24,rpro:0.028,gind:1.65,rcp:0.068,solv:1.58,sdat:0.60,scp:0.40,rstoc:42,rcr:115,rdat:98},
+  '43':{name:'Lucrari speciale de constructii',lg:1.22,lc:0.80,li:0.25,rpro:0.030,gind:1.58,rcp:0.070,solv:1.60,sdat:0.59,scp:0.41,rstoc:45,rcr:112,rdat:96},
+  '45':{name:'Comert cu ridicata si cu amanuntul al autovehiculelor',lg:1.28,lc:0.65,li:0.22,rpro:0.025,gind:1.45,rcp:0.065,solv:1.68,sdat:0.58,scp:0.42,rstoc:55,rcr:65,rdat:80},
+  '46':{name:'Comert cu ridicata, cu exceptia comertului cu autovehicule',lg:1.35,lc:0.72,li:0.28,rpro:0.025,gind:1.35,rcp:0.070,solv:1.78,sdat:0.55,scp:0.45,rstoc:55,rcr:72,rdat:82},
+  '47':{name:'Comert cu amanuntul, cu exceptia autovehiculelor',lg:1.40,lc:0.55,li:0.35,rpro:0.020,gind:1.30,rcp:0.065,solv:1.80,sdat:0.54,scp:0.46,rstoc:45,rcr:30,rdat:65},
+  '49':{name:'Transporturi terestre si transport prin conducte',lg:1.35,lc:0.85,li:0.38,rpro:0.035,gind:1.25,rcp:0.080,solv:1.78,sdat:0.53,scp:0.47,rstoc:20,rcr:80,rdat:80},
+  '50':{name:'Transporturi pe apa',lg:1.38,lc:0.82,li:0.38,rpro:0.038,gind:1.18,rcp:0.082,solv:1.82,sdat:0.51,scp:0.49,rstoc:22,rcr:78,rdat:78},
+  '51':{name:'Transporturi aeriene',lg:1.35,lc:0.82,li:0.38,rpro:0.035,gind:1.22,rcp:0.078,solv:1.78,sdat:0.52,scp:0.48,rstoc:18,rcr:80,rdat:80},
+  '52':{name:'Depozitare si activitati auxiliare transporturilor',lg:1.40,lc:0.88,li:0.40,rpro:0.040,gind:1.10,rcp:0.085,solv:1.90,sdat:0.49,scp:0.51,rstoc:15,rcr:82,rdat:75},
+  '53':{name:'Activitati de posta si curierat',lg:1.38,lc:0.88,li:0.42,rpro:0.035,gind:1.12,rcp:0.080,solv:1.85,sdat:0.50,scp:0.50,rstoc:10,rcr:80,rdat:75},
+  '55':{name:'Hoteluri si alte facilitati de cazare',lg:1.50,lc:0.60,li:0.35,rpro:0.040,gind:0.95,rcp:0.080,solv:2.05,sdat:0.47,scp:0.53,rstoc:25,rcr:45,rdat:65},
+  '56':{name:'Restaurante si alte activitati de servicii de alimentatie',lg:1.30,lc:0.65,li:0.38,rpro:0.030,gind:1.20,rcp:0.072,solv:1.75,sdat:0.52,scp:0.48,rstoc:20,rcr:30,rdat:55},
+  '58':{name:'Activitati de editare',lg:1.65,lc:1.10,li:0.55,rpro:0.065,gind:0.80,rcp:0.150,solv:2.30,sdat:0.40,scp:0.60,rstoc:35,rcr:65,rdat:60},
+  '59':{name:'Activitati de productie cinematografica, video si TV',lg:1.60,lc:1.05,li:0.50,rpro:0.060,gind:0.85,rcp:0.140,solv:2.25,sdat:0.41,scp:0.59,rstoc:20,rcr:65,rdat:58},
+  '60':{name:'Activitati de radiodifuziune si televiziune',lg:1.60,lc:1.05,li:0.50,rpro:0.060,gind:0.85,rcp:0.140,solv:2.25,sdat:0.41,scp:0.59,rstoc:15,rcr:65,rdat:58},
+  '61':{name:'Telecomunicatii',lg:1.80,lc:1.30,li:0.70,rpro:0.090,gind:0.60,rcp:0.220,solv:2.80,sdat:0.35,scp:0.65,rstoc:10,rcr:58,rdat:50},
+  '62':{name:'Activitati de servicii in tehnologia informatiei',lg:2.20,lc:1.60,li:0.90,rpro:0.120,gind:0.45,rcp:0.300,solv:3.50,sdat:0.27,scp:0.73,rstoc:10,rcr:55,rdat:45},
+  '63':{name:'Activitati de servicii informatice',lg:2.10,lc:1.55,li:0.85,rpro:0.110,gind:0.50,rcp:0.280,solv:3.20,sdat:0.29,scp:0.71,rstoc:10,rcr:55,rdat:46},
+  '64':{name:'Intermedieri financiare',lg:1.80,lc:1.20,li:0.65,rpro:0.080,gind:0.60,rcp:0.180,solv:3.00,sdat:0.35,scp:0.65,rstoc:5,rcr:60,rdat:50},
+  '65':{name:'Asigurari, reasigurari si fonduri de pensii',lg:1.85,lc:1.25,li:0.70,rpro:0.075,gind:0.58,rcp:0.175,solv:3.05,sdat:0.34,scp:0.66,rstoc:5,rcr:58,rdat:50},
+  '66':{name:'Activitati auxiliare intermedierilor financiare',lg:1.80,lc:1.20,li:0.65,rpro:0.080,gind:0.60,rcp:0.180,solv:2.90,sdat:0.36,scp:0.64,rstoc:5,rcr:60,rdat:50},
+  '68':{name:'Tranzactii imobiliare',lg:1.60,lc:0.70,li:0.35,rpro:0.060,gind:0.75,rcp:0.095,solv:2.40,sdat:0.40,scp:0.60,rstoc:50,rcr:80,rdat:70},
+  '69':{name:'Activitati juridice si de contabilitate',lg:1.80,lc:1.30,li:0.70,rpro:0.075,gind:0.65,rcp:0.175,solv:2.80,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55},
+  '70':{name:'Activitati ale directiilor; consultanta manageriala',lg:1.80,lc:1.30,li:0.70,rpro:0.075,gind:0.65,rcp:0.175,solv:2.80,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55},
+  '71':{name:'Arhitectura, inginerie, proiectare tehnica',lg:1.78,lc:1.28,li:0.68,rpro:0.072,gind:0.68,rcp:0.168,solv:2.75,sdat:0.38,scp:0.62,rstoc:10,rcr:68,rdat:58},
+  '72':{name:'Cercetare-dezvoltare',lg:1.75,lc:1.25,li:0.65,rpro:0.065,gind:0.70,rcp:0.155,solv:2.70,sdat:0.39,scp:0.61,rstoc:12,rcr:68,rdat:58},
+  '73':{name:'Publicitate si cercetare de piata',lg:1.75,lc:1.28,li:0.68,rpro:0.070,gind:0.68,rcp:0.162,solv:2.72,sdat:0.38,scp:0.62,rstoc:10,rcr:65,rdat:55},
+  '74':{name:'Alte activitati profesionale, stiintifice si tehnice',lg:1.78,lc:1.28,li:0.68,rpro:0.070,gind:0.67,rcp:0.165,solv:2.75,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55},
+  '75':{name:'Activitati veterinare',lg:1.70,lc:1.10,li:0.55,rpro:0.065,gind:0.75,rcp:0.155,solv:2.60,sdat:0.40,scp:0.60,rstoc:25,rcr:55,rdat:52},
+  '77':{name:'Activitati de inchiriere si leasing',lg:1.55,lc:0.90,li:0.45,rpro:0.050,gind:0.85,rcp:0.108,solv:2.20,sdat:0.43,scp:0.57,rstoc:15,rcr:80,rdat:68},
+  '78':{name:'Activitati de servicii pentru forta de munca',lg:1.55,lc:0.95,li:0.48,rpro:0.040,gind:0.95,rcp:0.098,solv:2.15,sdat:0.45,scp:0.55,rstoc:10,rcr:75,rdat:65},
+  '79':{name:'Agentii de turism si asistenta turistica',lg:1.52,lc:0.90,li:0.45,rpro:0.038,gind:0.95,rcp:0.095,solv:2.10,sdat:0.45,scp:0.55,rstoc:8,rcr:75,rdat:65},
+  '80':{name:'Activitati de investigatii si protectie',lg:1.50,lc:0.90,li:0.45,rpro:0.038,gind:0.98,rcp:0.092,solv:2.08,sdat:0.46,scp:0.54,rstoc:8,rcr:75,rdat:65},
+  '81':{name:'Activitati de servicii suport pentru cladiri',lg:1.50,lc:0.88,li:0.42,rpro:0.035,gind:1.00,rcp:0.090,solv:2.05,sdat:0.46,scp:0.54,rstoc:10,rcr:78,rdat:68},
+  '82':{name:'Activitati de secretariat si servicii suport',lg:1.55,lc:0.90,li:0.45,rpro:0.040,gind:0.95,rcp:0.095,solv:2.15,sdat:0.45,scp:0.55,rstoc:10,rcr:75,rdat:65},
+  '85':{name:'Invatamant',lg:1.60,lc:0.90,li:0.45,rpro:0.045,gind:0.80,rcp:0.100,solv:2.30,sdat:0.42,scp:0.58,rstoc:15,rcr:55,rdat:50},
+  '86':{name:'Activitati referitoare la sanatatea umana',lg:1.75,lc:1.00,li:0.50,rpro:0.055,gind:0.75,rcp:0.120,solv:2.50,sdat:0.40,scp:0.60,rstoc:20,rcr:60,rdat:55},
+  '87':{name:'Servicii de ingrijire in institutii rezidentiale',lg:1.72,lc:0.98,li:0.48,rpro:0.048,gind:0.78,rcp:0.112,solv:2.45,sdat:0.41,scp:0.59,rstoc:22,rcr:58,rdat:55},
+  '88':{name:'Activitati de asistenta sociala, fara cazare',lg:1.70,lc:0.95,li:0.48,rpro:0.045,gind:0.80,rcp:0.108,solv:2.40,sdat:0.42,scp:0.58,rstoc:20,rcr:58,rdat:55},
+  '90':{name:'Activitati de creatie, artistice si spectacole',lg:1.45,lc:0.80,li:0.38,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:20,rcr:65,rdat:60},
+  '91':{name:'Activitati ale bibliotecilor, muzeelor si alte activitati culturale',lg:1.45,lc:0.80,li:0.38,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:18,rcr:62,rdat:58},
+  '92':{name:'Activitati de jocuri de noroc si pariuri',lg:1.50,lc:0.85,li:0.45,rpro:0.040,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:10,rcr:40,rdat:55},
+  '93':{name:'Activitati sportive, recreative si de divertisment',lg:1.45,lc:0.80,li:0.40,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:15,rcr:60,rdat:58},
+  '94':{name:'Activitati ale organizatiilor si asociatiilor',lg:1.45,lc:0.85,li:0.40,rpro:0.035,gind:0.90,rcp:0.080,solv:2.00,sdat:0.44,scp:0.56,rstoc:15,rcr:62,rdat:60},
+  '95':{name:'Repararea calculatoarelor si bunurilor personale',lg:1.50,lc:0.95,li:0.50,rpro:0.040,gind:0.85,rcp:0.090,solv:2.10,sdat:0.43,scp:0.57,rstoc:20,rcr:55,rdat:55},
+  '96':{name:'Alte activitati de servicii',lg:1.45,lc:0.85,li:0.40,rpro:0.035,gind:0.90,rcp:0.080,solv:2.00,sdat:0.44,scp:0.56,rstoc:15,rcr:60,rdat:60},
+};
+
+function getCaenBenchmark(caenCode) {
+  if (!caenCode) return null;
+  const code = caenCode.toString().trim().replace(/[^0-9]/g,'');
+  if (code.length < 2) return null;
+  return BENCH[code.substring(0,2)] || null;
+}
+
+let _chartR = null, _chartB = null;
+
+function renderBenchmark(c) {
+  const caenRaw = (g('c_caen')?.value || g('p_caen')?.value || '').trim();
+  const sector  = getCaenBenchmark(caenRaw);
+  const fi      = calcInd(c);
+
+  const noData   = g('bench-no-data');
+  const charts   = g('bench-charts');
+  const tblWrap  = g('bench-tbl-wrap');
+  const infoBar  = g('bench-info-bar');
+
+  if (!c.at || c.at === 0) {
+    noData.textContent = 'Introduceti datele financiare si apasati "Calculeaza Analiza" pentru benchmarking.';
+    noData.style.display = 'flex';
+    charts.style.display = 'none';
+    tblWrap.style.display = 'none';
+    infoBar.style.display = 'none';
+    return;
+  }
+
+  if (!sector && !caenRaw) {
+    noData.textContent = 'Completati codul CAEN in "Date informative" pentru a activa benchmarking-ul sectorial.';
+    noData.style.display = 'flex';
+    charts.style.display = 'none';
+    tblWrap.style.display = 'none';
+    infoBar.style.display = 'none';
+    return;
+  }
+
+  const bench         = sector || NAT;
+  const isNatFallback = !sector;
+
+  noData.style.display  = 'none';
+  charts.style.display  = 'grid';
+  tblWrap.style.display = 'block';
+
+  // Info bar
+  infoBar.style.display = 'block';
+  const firma = g('denumire').value.trim() || 'Firma';
+  const yr    = g('yr-c').value || 'An curent';
+  infoBar.innerHTML = isNatFallback
+    ? `<b>Firma:</b> ${firma} &nbsp;|&nbsp; <b>An:</b> ${yr} &nbsp;|&nbsp; <b>CAEN ${caenRaw}</b> &mdash; cod negasit in baza de date, se foloseste media nationala ca referinta`
+    : `<b>Firma:</b> ${firma} &nbsp;|&nbsp; <b>An:</b> ${yr} &nbsp;|&nbsp; <b>Sector CAEN ${caenRaw}:</b> ${bench.name}`;
+
+  // Indicator definitions
+  const inds = [
+    {k:'lg',   l:'Lichiditate generala',         fmtp:fmtPct,                             inv:false, sc:3.0},
+    {k:'lc',   l:'Lichiditate curenta',           fmtp:fmtPct,                             inv:false, sc:2.0},
+    {k:'li',   l:'Lichiditate imediata',          fmtp:fmtPct,                             inv:false, sc:1.0},
+    {k:'rpro', l:'Rata profitului',               fmtp:fmtPct,                             inv:false, sc:0.25},
+    {k:'gind', l:'Grad de indatorare',            fmtp:v=>isFinite(v)?v.toFixed(2):'—',   inv:true,  sc:3.0},
+    {k:'rcp',  l:'Rentabilitate capital propriu', fmtp:fmtPct,                             inv:false, sc:0.50},
+    {k:'solv', l:'Solvabilitate generala',        fmtp:v=>isFinite(v)?v.toFixed(2):'—',   inv:false, sc:5.0},
+    {k:'sdat', l:'Rata structura datorii',        fmtp:fmtPct,                             inv:true,  sc:1.0},
+    {k:'scp',  l:'Rata structura cap. propriu',   fmtp:fmtPct,                             inv:false, sc:1.0},
+  ];
+
+  // Normalize indicator to 0-100 score
+  function norm(k, val, inv, sc) {
+    if (val === null || !isFinite(val)) return 0;
+    if (inv) return Math.max(0, Math.min(100, (1 - val / sc) * 100));
+    return Math.min(100, (val / sc) * 100);
+  }
+
+  // Radar — 6 indicators
+  const rKeys   = ['lg','rpro','rcp','solv','scp','gind'];
+  const rLabels = ['Lichiditate\ngenerala','Rata\nprofitului','Rentabilitate\nCP','Solvabilitate','Struct.\nCP','Grad\nindatorare\n(inv.)'];
+  const rFirm   = rKeys.map(k => { const i=inds.find(x=>x.k===k); return Math.round(norm(k,fi[k],i.inv,i.sc)); });
+  const rSector = rKeys.map(k => { const i=inds.find(x=>x.k===k); return Math.round(norm(k,bench[k],i.inv,i.sc)); });
+  const rNat    = rKeys.map(k => { const i=inds.find(x=>x.k===k); return Math.round(norm(k,NAT[k],i.inv,i.sc)); });
+
+  if (_chartR) _chartR.destroy();
+  _chartR = new Chart(g('chart-radar').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: rLabels,
+      datasets: [
+        {label:'Firma', data:rFirm, backgroundColor:'rgba(27,79,156,0.15)', borderColor:'#1B4F9C', borderWidth:2, pointBackgroundColor:'#1B4F9C', pointRadius:4},
+        {label: isNatFallback ? 'Media nationala' : 'Sector CAEN '+caenRaw,
+          data:rSector, backgroundColor:'rgba(26,122,60,0.15)', borderColor:'#1A7A3C', borderWidth:2, pointBackgroundColor:'#1A7A3C', pointRadius:4, borderDash:[5,3]},
+        ...(isNatFallback ? [] : [{label:'Media nationala', data:rNat, backgroundColor:'rgba(192,96,16,0.08)', borderColor:'#C06010', borderWidth:1, pointBackgroundColor:'#C06010', pointRadius:3, borderDash:[3,5]}])
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom', labels:{font:{size:10}, padding:6, boxWidth:12}} },
+      scales:{ r:{ min:0, max:100, ticks:{stepSize:25, font:{size:9}, backdropColor:'transparent'}, pointLabels:{font:{size:9}} } }
+    }
+  });
+
+  // Bar chart — 5 key indicators (valori reale, nu normalizate)
+  const bKeys   = ['lg','rpro','gind','rcp','solv'];
+  const bLabels = ['Lich.\ngenerala','Rata profit\n(%)','Grad\nindatorare','Rent. CP\n(%)','Solvabi-\nlitate'];
+  function bVal(k, src) {
+    const v = src[k];
+    if (v === null || !isFinite(v)) return 0;
+    if (k==='rpro' || k==='rcp') return parseFloat((v*100).toFixed(2));
+    return parseFloat(v.toFixed(3));
+  }
+  const bFirm   = bKeys.map(k => bVal(k, fi));
+  const bSector = bKeys.map(k => bVal(k, bench));
+  const bNat    = bKeys.map(k => bVal(k, NAT));
+
+  if (_chartB) _chartB.destroy();
+  _chartB = new Chart(g('chart-bar').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: bLabels,
+      datasets: [
+        {label:'Firma', data:bFirm, backgroundColor:'rgba(27,79,156,0.82)', borderColor:'#1B4F9C', borderWidth:1},
+        {label: isNatFallback ? 'Media nationala' : 'Sector CAEN '+caenRaw,
+          data:bSector, backgroundColor:'rgba(26,122,60,0.82)', borderColor:'#1A7A3C', borderWidth:1},
+        ...(isNatFallback ? [] : [{label:'Media nationala', data:bNat, backgroundColor:'rgba(192,96,16,0.65)', borderColor:'#C06010', borderWidth:1}])
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom', labels:{font:{size:10}, padding:6, boxWidth:12}} },
+      scales:{
+        x:{ ticks:{font:{size:9}} },
+        y:{ ticks:{font:{size:10}}, beginAtZero:true }
+      }
+    }
+  });
+
+  // Table
+  let html = '';
+  for (const ind of inds) {
+    const fv = fi[ind.k];
+    const sv = bench[ind.k];
+    const nv = NAT[ind.k];
+    const fStr = ind.fmtp(fv);
+    const sStr = ind.fmtp(sv);
+    const nStr = ind.fmtp(nv);
+    let posHtml = '—';
+    if (fv !== null && isFinite(fv) && sv !== null && isFinite(sv)) {
+      const better = ind.inv ? fv <= sv : fv >= sv;
+      const pct    = sv !== 0 ? Math.round(Math.abs(fv-sv) / Math.abs(sv) * 100) : 0;
+      posHtml = better
+        ? `<span class="ok-badge">&#8593; Peste sector${pct>0?' +'+pct+'%':''}</span>`
+        : `<span class="err-badge">&#8595; Sub sector${pct>0?' -'+pct+'%':''}</span>`;
+    }
+    html += `<tr><td>${ind.l}</td><td class="r">${fStr}</td><td class="r">${sStr}</td><td class="r">${nStr}</td><td>${posHtml}</td></tr>`;
+  }
+  g('bench-table-body').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// DEFINITII
+// ═══════════════════════════════════════════════
+const DEFS = [
+  ['Activ','Resursa aflata la dispozitia firmei de la care se asteapta sa genereze beneficii viitoare. Se compune din active imobilizate si active circulante.'],
+  ['Active imobilizate','Resursa cu caracter permanent, cu o durata de utilizare mai mare de un an si o valoare mai mare de 5.000 lei (terenuri, cladiri, utilaje, mijloace de transport, mobilier, echipamente IT, etc.).'],
+  ['Active circulante','Resursa cu caracter temporar. Se compune din stocuri, creante si disponibilitati banesti.'],
+  ['Stocuri','Resursa materiala formata din materii prime, materiale auxiliare, marfuri, produse finite, produse agricole.'],
+  ['Creante','Drepturi care apar in urma livrarii de bunuri sau prestarii de servicii. Mai exact, facturi emise si neincasate.'],
+  ['Disponibilitati banesti','Se compun din disponibilul din contul bancar si casieria firmei.'],
+  ['Egalitatea bilantiera','Total activ este egal cu total pasiv. Activele sunt resursele, pasivele sunt sursele de finantare.'],
+  ['Pasiv','Total surse de finantare. Se compune din capital propriu si datorii.'],
+  ['Capital propriu','Surse proprii de finantare: profitul realizat in anul curent si cel din anii precedenti nedistribuit catre actionari.'],
+  ['Datorii','Facturi primite si neachitate, credite bancare, leasing-uri, taxe catre stat si alte datorii.'],
+  ['Patrimoniu net','Diferenta dintre activ si datorii. Reprezinta averea neta a detinatorului firmei.'],
+  ['Venituri totale','Suma rezultata din vanzarile de bunuri si prestarile de servicii.'],
+  ['Cheltuieli totale','Suma rezultata din achizitia de bunuri si servicii, salarii, dobanzi.'],
+  ['Profit','Suma pozitiva care rezulta ca diferenta intre veniturile totale si cheltuielile totale.'],
+  ['Pierdere','Suma negativa care rezulta ca diferenta intre veniturile totale si cheltuielile totale.'],
+  ['Lichiditate generala','Raportul dintre activele circulante si datorii. Valoare optima: minim 0.42.'],
+  ['Lichiditate curenta','Raportul dintre (creante + disponibilitati) si datorii. Valoare optima: minim 0.30.'],
+  ['Lichiditate imediata','Raportul dintre disponibilitatile banesti si datorii. Valoare optima: minim 0.05.'],
+  ['Viteza rotatie active imobilizate','Numarul mediu de zile in care activele imobilizate sunt reinoite prin amortizare.'],
+  ['Viteza rotatie stocuri','Numarul mediu de zile in care disponibilitatile investite in stocuri sunt imobilizate.'],
+  ['Viteza rotatie creante','Numarul mediu de zile de la emiterea facturilor pana la incasarea lor.'],
+  ['Viteza rotatie disponibilitati','Numarul de zile in care disponibilitatile parcurg un intreg circuit economic.'],
+  ['Viteza rotatie datorii','Numarul mediu de zile de la primirea facturilor pana la plata lor.'],
+  ['Rata structura active circulante','Raportul dintre active circulante si total activ. Valoare optima: ~30%.'],
+  ['Rata structura active imobilizate','Raportul dintre active imobilizate si total activ. Valoare optima: ~70%.'],
+  ['Rata structura datorii','Raportul dintre datorii si total pasiv. Valoare optima: maxim 70%.'],
+  ['Rata structura capitaluri proprii','Raportul dintre capital propriu si total pasiv. Valoare optima: minim 30%.'],
+  ['Flux de numerar','Circuitul in care disponibilitatile de la inceputul anului sunt utilizate pe parcursul anului.'],
+  ['Rata profitului','Raportul dintre profit net si venituri totale. Se compara cu rata medie a dobanzii BNR.'],
+  ['Solvabilitate generala','Raportul dintre active totale si datorii totale. Valoare optima: minim 1.5.'],
+  ['Grad de indatorare','Raportul dintre datorii si capital propriu. Valoare optima: maxim 0.40.'],
+  ['Rentabilitate capital propriu','Raportul dintre profitul net si capitalul propriu. Se compara cu rata dobanzii BNR.'],
+  ['Rentabilitate active','Raportul dintre patrimoniul net si activele totale.'],
+  ['Substitutie in lant','Metoda statistica care masoara influenta variatiei fiecarui factor component asupra valorii unui indicator, mentinand ceilalti factori constanti.'],
+];
+
+function renderDefs() {
+  g('def-list').innerHTML = DEFS.map(([t,d]) =>
+    `<div class="def-item"><div class="def-term">${t}</div><div class="def-text">${d}</div></div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const TABS = ['input','bilant','analiza','flux','statistica','definitii','benchmark'];
+function showTab(id) {
+  TABS.forEach(t => {
+    g('page-'+t).classList.remove('active');
+    g('tab-'+t+'-btn').classList.remove('active');
+  });
+  g('page-'+id).classList.add('active');
+  g('tab-'+id+'-btn').classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// ANAF / MFINANTE
+// ═══════════════════════════════════════════════
+function cautaCIF() {
+  const raw = g('cif-input').value.trim().replace(/^RO/i,'');
+  if (!raw || isNaN(raw)) { alert('Introduceti un cod fiscal valid (ex: 12345678 sau RO12345678).'); return; }
+  const today = new Date().toISOString().split('T')[0];
+  fetch('https://webservicesp.anaf.ro/PlatitorTvaRest/api/v8/ws/tva', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify([{cui: parseInt(raw), data: today}])
+  })
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(data => {
+    const firma = data?.found?.[0];
+    if (firma) {
+      g('denumire').value = firma.denumire || '';
+      saveData();
+      alert(`Firma gasita:\nNume: ${firma.denumire}\nAdresa: ${firma.adresa || '—'}\nStare TVA: ${firma.scpTVA ? 'Platitor TVA' : 'Neplatitor TVA'}\n\nDatele financiare se introduc manual din bilantul public MFinante.`);
+    } else {
+      alert('CIF-ul nu a fost gasit. Verificati numarul sau deschideti direct MFinante.');
+    }
+  })
+  .catch(() => {
+    alert('Nu s-a putut contacta ANAF (posibil CORS sau conexiune).\nFolositi butonul "Deschide MFinante" pentru a cauta manual.');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// IMPORT / EXPORT
+// ═══════════════════════════════════════════════
+function exportJSON() {
+  const data = readForm();
+  const name = (data.denumire || 'firma').replace(/\s+/g,'_');
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `analiza_${name}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON() { g('file-import').click(); }
+
+function onImport(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      fillForm(data);
+      localStorage.setItem('af_data', JSON.stringify(data));
+      alert('Date importate cu succes!');
+    } catch { alert('Fisier JSON invalid.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderDefs();
+loadData();
+syncYears();
+</script>
+</body>
+</html>
