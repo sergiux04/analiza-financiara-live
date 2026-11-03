@@ -221,12 +221,8 @@ td:last-child{border-right:none}
   </div>
 </div>
 
-<!-- CIF bar -->
+<!-- Action bar -->
 <div class="cif-bar">
-  <label>Cod fiscal (CIF):</label>
-  <input type="text" id="cif-input" placeholder="ex: RO12345678" style="width:160px" oninput="saveData()">
-  <button class="btn btn-b btn-sm" onclick="cautaCIF()">&#128269; Cauta ANAF</button>
-  <button class="btn btn-o btn-sm" onclick="window.open('https://mfinante.gov.ro/apps/infocodfiscal.html','_blank')">&#127760; Deschide MFinante</button>
   <div style="flex:1"></div>
   <button class="btn btn-g" onclick="calculeaza()" style="font-size:13px;padding:7px 22px;background:linear-gradient(135deg,#15803d,#16a34a);box-shadow:0 2px 8px rgba(22,163,74,.35);font-weight:700;border-radius:6px">&#9889; Calculeaza Analiza</button>
   <button class="btn btn-n btn-sm" onclick="resetDate()">&#128465; Reset</button>
@@ -615,11 +611,10 @@ function syncYears() {
 // ── Update report header on each result page ──
 function updateRptHeaders() {
   const firma = g('denumire').value.trim() || 'Firma neinregistrata';
-  const cif   = g('cif-input').value.trim();
   const yp    = g('yr-p').value || 'An precedent';
   const yc    = g('yr-c').value || 'An curent';
   const date  = new Date().toLocaleDateString('ro-RO');
-  const meta  = `${cif ? 'CIF: ' + cif + ' | ' : ''}An precedent: ${yp} | An curent: ${yc} | Generat: ${date}`;
+  const meta  = `An precedent: ${yp} | An curent: ${yc} | Generat: ${date}`;
   ['rpt-bilant','rpt-analiza','rpt-flux','rpt-statistica'].forEach(id => {
     const el = g(id);
     if (!el) return;
@@ -1353,33 +1348,6 @@ function showTab(id) {
   g('tab-'+id+'-btn').classList.add('active');
 }
 
-// ═══════════════════════════════════════════════
-// ANAF / MFINANTE
-// ═══════════════════════════════════════════════
-function cautaCIF() {
-  const raw = g('cif-input').value.trim().replace(/^RO/i,'');
-  if (!raw || isNaN(raw)) { alert('Introduceti un cod fiscal valid (ex: 12345678 sau RO12345678).'); return; }
-  const today = new Date().toISOString().split('T')[0];
-  fetch('https://webservicesp.anaf.ro/PlatitorTvaRest/api/v8/ws/tva', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify([{cui: parseInt(raw), data: today}])
-  })
-  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(data => {
-    const firma = data?.found?.[0];
-    if (firma) {
-      g('denumire').value = firma.denumire || '';
-      saveData();
-      alert(`Firma gasita:\nNume: ${firma.denumire}\nAdresa: ${firma.adresa || '—'}\nStare TVA: ${firma.scpTVA ? 'Platitor TVA' : 'Neplatitor TVA'}\n\nDatele financiare se introduc manual din bilantul public MFinante.`);
-    } else {
-      alert('CIF-ul nu a fost gasit. Verificati numarul sau deschideti direct MFinante.');
-    }
-  })
-  .catch(() => {
-    alert('Nu s-a putut contacta ANAF (posibil CORS sau conexiune).\nFolositi butonul "Deschide MFinante" pentru a cauta manual.');
-  });
-}
 
 // ═══════════════════════════════════════════════
 // IMPORT / EXPORT
