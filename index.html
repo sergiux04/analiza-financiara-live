@@ -225,6 +225,7 @@ td:last-child{border-right:none}
 <div class="cif-bar">
   <div style="flex:1"></div>
   <button class="btn btn-g" onclick="calculeaza()" style="font-size:13px;padding:7px 22px;background:linear-gradient(135deg,#15803d,#16a34a);box-shadow:0 2px 8px rgba(22,163,74,.35);font-weight:700;border-radius:6px">&#9889; Calculeaza Analiza</button>
+  <button class="btn btn-b btn-sm" onclick="exportReport()">&#128196; Export Raport</button>
   <button class="btn btn-n btn-sm" onclick="resetDate()">&#128465; Reset</button>
 </div>
 
@@ -563,7 +564,7 @@ const NUM_FIELDS = ['ai','stoc','cr','db','chav','dat','vav','prov','cap','csub'
                     'ca','vt','ct','pb','pieb','pn','pien','sal'];
 
 function readForm() {
-  const d = { denumire: g('denumire').value.trim(), cif: g('cif-input').value.trim(),
+  const d = { denumire: g('denumire').value.trim(), cif: '',
               yr_p: g('yr-p').value.trim(), yr_c: g('yr-c').value.trim(), p: {}, c: {} };
   for (const f of NUM_FIELDS) {
     d.p[f] = n(g('p_'+f)?.value);
@@ -628,10 +629,10 @@ function updateRptHeaders() {
 // ═══════════════════════════════════════════════
 function enrich(x) {
   x = Object.assign({}, x);
-  x.cr_total  = n(x.cr) + n(x.chav);               // Bug3: creante + cheltuieli in avans
-  x.ac        = n(x.stoc) + x.cr_total + n(x.db);  // Bug3: AC include chav via cr_total
-  x.at        = n(x.ai) + x.ac;                     // Bug3: chav deja in ac
-  x.dat_total = n(x.dat) + n(x.vav) + n(x.prov);   // Bug2: datorii totale bilant functional
+  x.cr_total  = n(x.cr) + n(x.chav);               // creante + cheltuieli in avans (bilant functional)
+  x.ac        = n(x.stoc) + x.cr_total + n(x.db);  // AC include chav via cr_total
+  x.at        = n(x.ai) + x.ac;
+  x.dat_total = n(x.dat) + n(x.vav) + n(x.prov);   // datorii totale bilant functional
   x.pt        = n(x.cap) + x.dat_total;
   x.cp        = n(x.cap);
   x.pn_calc   = n(x.pn) - n(x.pien);
@@ -705,6 +706,7 @@ function calculeaza() {
   renderStatistica(p, c);
   renderBenchmark(c);
   updateRptHeaders();
+  refreshDerived();
   showTab('bilant');
 }
 
@@ -779,31 +781,31 @@ function renderBilant(p, c) {
 // ═══════════════════════════════════════════════
 function calcInd(x) {
   return {
-    pnet:  x.at - x.dat_total,                         // Bug2
-    lg:    safe(x.ac, x.dat_total),                    // Bug2+3
-    lc:    safe(x.cr_total + n(x.db), x.dat_total),   // Bug2+3
-    li:    safe(n(x.db), x.dat_total),                 // Bug2
-    rai:   safe(n(x.ai) * 360, n(x.vt)),              // Bug1: overridden in renderAnaliza pt an curent
+    pnet:  x.at - x.dat_total,
+    lg:    safe(x.ac, x.dat_total),
+    lc:    safe(x.cr_total + n(x.db), x.dat_total),
+    li:    safe(n(x.db), x.dat_total),
+    rai:   safe(n(x.ai) * 360, n(x.vt)),
     rstoc: safe(n(x.stoc) * 360, n(x.vt)),
-    rcr:   safe(x.cr_total * 360, n(x.vt)),           // Bug3
+    rcr:   safe(x.cr_total * 360, n(x.vt)),
     rdb:   safe(n(x.db) * 360, n(x.vt)),
-    rdat:  safe(x.dat_total * 360, n(x.vt)),          // Bug2
+    rdat:  safe(x.dat_total * 360, n(x.vt)),
     sac:   safe(x.ac, x.at),
     sai:   safe(n(x.ai), x.at),
-    sdat:  safe(x.dat_total, x.pt),                   // Bug2
+    sdat:  safe(x.dat_total, x.pt),
     scp:   safe(x.cp, x.pt),
     rpro:  safe(x.pn_calc, n(x.vt)),
-    solv:  safe(x.at, x.dat_total),                   // Bug2
-    gind:  safe(x.dat_total, x.cp),                   // Bug2
+    solv:  safe(x.at, x.dat_total),
+    gind:  safe(x.dat_total, x.cp),
     rcp:   safe(x.pn_calc, x.cp),
-    ract:  safe(x.at - x.dat_total, x.at)             // Bug2
+    ract:  safe(x.at - x.dat_total, x.at)
   };
 }
 
 function renderAnaliza(p, c) {
   const pi = calcInd(p), ci = calcInd(c);
 
-  // Bug1: viteze de rotatie folosesc media celor 2 ani impartit la veniturile anului curent
+  // Viteze de rotatie an curent: formula medie 2 ani (ca in Excel contabilului)
   ci.rai   = safe((n(p.ai)        + n(c.ai))        * 360, n(c.vt) * 2);
   ci.rstoc = safe((n(p.stoc)      + n(c.stoc))      * 360, n(c.vt) * 2);
   ci.rcr   = safe((p.cr_total     + c.cr_total)     * 360, n(c.vt) * 2);
@@ -826,7 +828,7 @@ function renderAnaliza(p, c) {
     { k:'scp',  l:'Rata structura capitaluri proprii',      opt:0.30,  fmtp: fmtPct },
     { k:'rpro', l:'Rata profitului',                        opt:'rata dobanda BNR', fmtp: fmtPct },
     { k:'solv', l:'Solvabilitate generala',                 opt:1.5,   fmtp: v=>isFinite(v)?v.toFixed(2):'—' },
-    { k:'gind', l:'Grad de indatorare',                     opt:2,     fmtp: v=>isFinite(v)?v.toFixed(2):'—', inv:true },
+    { k:'gind', l:'Grad de indatorare',                     opt:0.4,   fmtp: v=>isFinite(v)?v.toFixed(2):'—', inv:true },
     { k:'rcp',  l:'Rentabilitate capital propriu',          opt:'rata dobanda BNR', fmtp: fmtPct },
     { k:'ract', l:'Rentabilitate active',                   opt:'rata dobanda BNR', fmtp: fmtPct }
   ];
@@ -836,7 +838,9 @@ function renderAnaliza(p, c) {
     const pv = pi[d.k], cv = ci[d.k];
     const pvStr = d.fmtp(pv);
     const cvStr = d.fmtp(cv);
-    const optStr = typeof d.opt === 'number' ? d.fmtp(d.opt) : (d.opt || '—');
+    const optStr = typeof d.opt === 'number'
+      ? (d.inv ? '&le; ' : '&ge; ') + d.fmtp(d.opt)
+      : (d.opt || '—');
 
     let eval_html = '—';
     let cvCls = '';
@@ -844,6 +848,8 @@ function renderAnaliza(p, c) {
       const good = d.inv ? cv <= d.opt : cv >= d.opt;
       eval_html = good ? '<span class="ok-badge">Bun</span>' : '<span class="err-badge">Sub optim</span>';
       cvCls = good ? 'pos' : 'neg';
+    } else if (typeof d.opt === 'string' && d.opt) {
+      eval_html = `<span style="color:#2563eb;font-size:11px;font-style:italic">Comparati cu ${d.opt}</span>`;
     }
 
     html += `<tr>
@@ -864,9 +870,9 @@ function renderFlux(p, c) {
   const disp_inc   = n(p.db);
   const d_ai       = n(c.ai) - n(p.ai);
   const d_stoc     = n(c.stoc) - n(p.stoc);
-  const d_cr       = c.cr_total - p.cr_total;          // Bug3: incl. cheltuieli in avans
+  const d_cr       = c.cr_total - p.cr_total;          // incl. cheltuieli in avans
   const flux_op    = n(c.cap) - n(p.cap);
-  const d_dat      = c.dat_total - p.dat_total;        // Bug2: incl. ven.avans + provizioane
+  const d_dat      = c.dat_total - p.dat_total;        // incl. ven.avans + provizioane
   const disp_calc  = disp_inc - d_ai - d_stoc - d_cr + flux_op + d_dat;
   const disp_real  = n(c.db);
   const ctrlOk     = Math.abs(disp_calc - disp_real) < 2;
@@ -919,9 +925,9 @@ function renderFlux(p, c) {
 function renderStatistica(p0, c1) {
   const AI0=n(p0.ai), AI1=n(c1.ai);
   const S0=n(p0.stoc), S1=n(c1.stoc);
-  const CR0=p0.cr_total, CR1=c1.cr_total;   // Bug3: creante + cheltuieli in avans
+  const CR0=p0.cr_total, CR1=c1.cr_total;   // creante + cheltuieli in avans
   const DB0=n(p0.db), DB1=n(c1.db);
-  const D0=p0.dat_total, D1=c1.dat_total;   // Bug2: datorii + ven.avans + provizioane
+  const D0=p0.dat_total, D1=c1.dat_total;   // datorii + ven.avans + provizioane
   const AC0=p0.ac, AC1=c1.ac;
   const AT0=p0.at, AT1=c1.at;
   const PT0=p0.pt, PT1=c1.pt;
@@ -943,44 +949,44 @@ function renderStatistica(p0, c1) {
 
   // 2. Lichiditate generala
   M('2','Lichiditate generala','(S+CR+DB)/D', fmtPct(safe(AC1,D1)), true);
-  M('2.1','Influenta stocurilor','(S₁+CR₀+DB₀)/D₀−baza',safeSub(safe(S1+CR0+DB0,D0),safe(S0+CR0+DB0,D0)),'pct','Influenta stocurilor in lichiditatea generala');
-  M('2.2','Influenta creantelor','(S₁+CR₁+DB₀)/D₀−precedent',safeSub(safe(S1+CR1+DB0,D0),safe(S1+CR0+DB0,D0)),'pct','Influenta creantelor in lichiditatea generala');
-  M('2.3','Influenta disponibilitatilor','(S₁+CR₁+DB₁)/D₀−precedent',safeSub(safe(S1+CR1+DB1,D0),safe(S1+CR1+DB0,D0)),'pct','Influenta disponibilitatilor in lichiditatea generala');
+  M('2.1','Influenta stocurilor','(S₁+CR₀+DB₀)/D₀',safe(S1+CR0+DB0,D0),'pct','Influenta stocurilor in lichiditatea generala');
+  M('2.2','Influenta creantelor','(S₁+CR₁+DB₀)/D₀',safe(S1+CR1+DB0,D0),'pct','Influenta creantelor in lichiditatea generala');
+  M('2.3','Influenta disponibilitatilor','(S₁+CR₁+DB₁)/D₀',safe(S1+CR1+DB1,D0),'pct','Influenta disponibilitatilor in lichiditatea generala');
 
   // 3. Lichiditate curenta
   M('3','Lichiditate curenta','(CR+DB)/D', fmtPct(safe(CR1+DB1,D1)), true);
-  M('3.1','Influenta creantelor','(CR₁+DB₀)/D₀−baza',safeSub(safe(CR1+DB0,D0),safe(CR0+DB0,D0)),'pct','Influenta creantelor in lichiditatea curenta');
-  M('3.2','Influenta disponibilitatilor','(CR₁+DB₁)/D₀−precedent',safeSub(safe(CR1+DB1,D0),safe(CR1+DB0,D0)),'pct','Influenta disponibilitatilor in lichiditatea curenta');
+  M('3.1','Influenta creantelor','(CR₁+DB₀)/D₀',safe(CR1+DB0,D0),'pct','Influenta creantelor in lichiditatea curenta');
+  M('3.2','Influenta disponibilitatilor','(CR₁+DB₁)/D₀',safe(CR1+DB1,D0),'pct','Influenta disponibilitatilor in lichiditatea curenta');
 
   // 4. Lichiditate imediata
   M('4','Lichiditate imediata','DB/D', fmtPct(safe(DB1,D1)), true);
   M('4.1','Influenta disponibilitatilor','(DB₁−DB₀)/D₀',safe(DB1-DB0,D0),'pct','Influenta disponibilitatilor in lichiditatea imediata');
 
-  // 5. Viteza rotatie active imobilizate — Bug1: formula medie 2 ani
+  // 5. Viteza rotatie active imobilizate — formula medie 2 ani (ca in Excel contabilei)
   M('5','Viteza rotatie active imobilizate','(AI₀+AI₁)×360/(VT₁×2)', fmtZ(VT1?(AI0+AI1)*360/(VT1*2):null), true);
   M('5.1','Influenta activelor imobilizate','(AI₁−AI₀)×360/VT₀',VT0?(AI1-AI0)*360/VT0:null,'zile','Zile in plus/minus de imobilizare in active fixe');
 
-  // 6. Viteza rotatie stocuri — Bug1: formula medie 2 ani
+  // 6. Viteza rotatie stocuri — formula medie 2 ani
   M('6','Viteza rotatie stocuri','(S₀+S₁)×360/(VT₁×2)', fmtZ(VT1?(S0+S1)*360/(VT1*2):null), true);
   M('6.1','Influenta stocurilor','(S₁−S₀)×360/VT₀',VT0?(S1-S0)*360/VT0:null,'zile','Zile in plus/minus de imobilizare in stocuri');
 
-  // 7. Viteza rotatie creante — Bug1+3: formula medie 2 ani, creante incl. chav
+  // 7. Viteza rotatie creante — formula medie 2 ani
   M('7','Viteza rotatie creante','(CR₀+CR₁)×360/(VT₁×2)', fmtZ(VT1?(CR0+CR1)*360/(VT1*2):null), true);
   M('7.1','Influenta creantelor','(CR₁−CR₀)×360/VT₀',VT0?(CR1-CR0)*360/VT0:null,'zile','Zile in plus/minus de recuperare a creantelor');
 
-  // 8. Viteza rotatie disponibilitati — Bug1: formula medie 2 ani
+  // 8. Viteza rotatie disponibilitati — formula medie 2 ani
   M('8','Viteza rotatie disponibilitati','(DB₀+DB₁)×360/(VT₁×2)', fmtZ(VT1?(DB0+DB1)*360/(VT1*2):null), true);
   M('8.1','Influenta disponibilitatilor','(DB₁−DB₀)×360/VT₀',VT0?(DB1-DB0)*360/VT0:null,'zile','Zile in plus/minus de imobilizare in disponibilitati');
 
-  // 9. Viteza rotatie datorii — Bug1+2: formula medie 2 ani, datorii totale
+  // 9. Viteza rotatie datorii — formula medie 2 ani
   M('9','Viteza rotatie datorii','(D₀+D₁)×360/(VT₁×2)', fmtZ(VT1?(D0+D1)*360/(VT1*2):null), true);
   M('9.1','Influenta datoriilor','(D₁−D₀)×360/VT₀',VT0?(D1-D0)*360/VT0:null,'zile','Zile in plus/minus de creditare de catre terti');
 
   // 10. Rata structura active circulante
   M('10','Rata structura active circulante','AC/AT', fmtPct(safe(AC1,AT1)), true);
-  M('10.1','Influenta stocurilor','(S₁+CR₀+DB₀)/AT₀−baza',safeSub(safe(S1+CR0+DB0,AT0),safe(S0+CR0+DB0,AT0)),'pct','');
-  M('10.2','Influenta creantelor','(S₁+CR₁+DB₀)/AT₀−precedent',safeSub(safe(S1+CR1+DB0,AT0),safe(S1+CR0+DB0,AT0)),'pct','');
-  M('10.3','Influenta disponibilitatilor','(S₁+CR₁+DB₁)/AT₀−precedent',safeSub(safe(S1+CR1+DB1,AT0),safe(S1+CR1+DB0,AT0)),'pct','');
+  M('10.1','Influenta stocurilor','(S₁+CR₀+DB₀)/AT₀',safe(S1+CR0+DB0,AT0),'pct','');
+  M('10.2','Influenta creantelor','(S₁+CR₁+DB₀)/AT₀',safe(S1+CR1+DB0,AT0),'pct','');
+  M('10.3','Influenta disponibilitatilor','(S₁+CR₁+DB₁)/AT₀',safe(S1+CR1+DB1,AT0),'pct','');
 
   // 11. Rata structura active imobilizate
   M('11','Rata structura active imobilizate','AI/AT', fmtPct(safe(AI1,AT1)), true);
@@ -1046,92 +1052,92 @@ function renderStatistica(p0, c1) {
 //   rpro=rata profit, gind=grad indatorare, rcp=rent.cap.propriu,
 //   solv=solvabilitate, sdat=struct.datorii, scp=struct.cap.propriu,
 //   rstoc/rcr/rdat = viteze rotatie (zile)
-const NAT = {name:'Media nationala',lg:1.45,lc:0.85,li:0.35,rpro:0.035,gind:1.20,rcp:0.085,solv:1.85,sdat:0.52,scp:0.48,rstoc:65,rcr:75,rdat:80};
+const NAT = {name:'Media nationala',lg:1.45,lc:0.85,li:0.35,rpro:0.035,gind:1.20,rcp:0.085,solv:1.85,sdat:0.52,scp:0.48,rstoc:65,rcr:75,rdat:80,rai:240,rdb:25,sac:0.52,sai:0.48};
 const BENCH = {
-  '01':{name:'Agricultura, vanatoare si servicii anexe',lg:1.60,lc:0.60,li:0.25,rpro:0.040,gind:0.90,rcp:0.075,solv:2.10,sdat:0.45,scp:0.55,rstoc:120,rcr:60,rdat:70},
-  '02':{name:'Silvicultura si exploatare forestiera',lg:1.75,lc:0.70,li:0.30,rpro:0.035,gind:0.85,rcp:0.065,solv:2.20,sdat:0.43,scp:0.57,rstoc:95,rcr:55,rdat:65},
-  '03':{name:'Pescuit si acvacultura',lg:1.55,lc:0.62,li:0.28,rpro:0.038,gind:0.92,rcp:0.072,solv:2.05,sdat:0.44,scp:0.56,rstoc:115,rcr:58,rdat:68},
-  '05':{name:'Extractia carbunelui',lg:1.50,lc:0.78,li:0.38,rpro:0.050,gind:0.88,rcp:0.095,solv:2.05,sdat:0.45,scp:0.55,rstoc:75,rcr:68,rdat:72},
-  '06':{name:'Extractia petrolului si gazelor naturale',lg:1.55,lc:0.80,li:0.40,rpro:0.060,gind:0.80,rcp:0.110,solv:2.20,sdat:0.42,scp:0.58,rstoc:65,rcr:65,rdat:70},
-  '07':{name:'Extractia minereurilor metalifere',lg:1.48,lc:0.75,li:0.35,rpro:0.045,gind:0.92,rcp:0.088,solv:2.00,sdat:0.46,scp:0.54,rstoc:80,rcr:70,rdat:75},
-  '08':{name:'Alte industrii extractive',lg:1.48,lc:0.75,li:0.35,rpro:0.042,gind:0.94,rcp:0.086,solv:1.98,sdat:0.47,scp:0.53,rstoc:82,rcr:72,rdat:76},
-  '09':{name:'Activitati de servicii anexe extractiei',lg:1.42,lc:0.78,li:0.35,rpro:0.040,gind:1.00,rcp:0.085,solv:1.92,sdat:0.49,scp:0.51,rstoc:40,rcr:75,rdat:78},
-  '10':{name:'Industria alimentara',lg:1.35,lc:0.72,li:0.28,rpro:0.030,gind:1.30,rcp:0.080,solv:1.75,sdat:0.54,scp:0.46,rstoc:55,rcr:65,rdat:80},
-  '11':{name:'Fabricarea bauturilor',lg:1.45,lc:0.70,li:0.32,rpro:0.045,gind:0.95,rcp:0.095,solv:2.05,sdat:0.47,scp:0.53,rstoc:70,rcr:60,rdat:75},
-  '12':{name:'Fabricarea produselor din tutun',lg:1.45,lc:0.70,li:0.32,rpro:0.045,gind:0.95,rcp:0.095,solv:2.05,sdat:0.47,scp:0.53,rstoc:70,rcr:60,rdat:75},
-  '13':{name:'Fabricarea produselor textile',lg:1.25,lc:0.65,li:0.22,rpro:0.025,gind:1.40,rcp:0.060,solv:1.65,sdat:0.56,scp:0.44,rstoc:80,rcr:85,rdat:90},
-  '14':{name:'Fabricarea articolelor de imbracaminte',lg:1.28,lc:0.66,li:0.23,rpro:0.028,gind:1.35,rcp:0.063,solv:1.68,sdat:0.55,scp:0.45,rstoc:78,rcr:82,rdat:88},
-  '15':{name:'Fabricarea pielii si produselor din piele',lg:1.28,lc:0.66,li:0.23,rpro:0.027,gind:1.38,rcp:0.062,solv:1.68,sdat:0.56,scp:0.44,rstoc:80,rcr:84,rdat:90},
-  '16':{name:'Prelucrarea lemnului',lg:1.40,lc:0.70,li:0.28,rpro:0.030,gind:1.10,rcp:0.070,solv:1.80,sdat:0.50,scp:0.50,rstoc:75,rcr:70,rdat:78},
-  '17':{name:'Fabricarea hartiei si cartonului',lg:1.35,lc:0.72,li:0.30,rpro:0.030,gind:1.15,rcp:0.075,solv:1.78,sdat:0.51,scp:0.49,rstoc:70,rcr:72,rdat:80},
-  '18':{name:'Tiparire si reproducere',lg:1.35,lc:0.75,li:0.32,rpro:0.030,gind:1.10,rcp:0.075,solv:1.80,sdat:0.50,scp:0.50,rstoc:60,rcr:75,rdat:80},
-  '19':{name:'Fabricarea produselor de cocserie si petrol',lg:1.45,lc:0.75,li:0.35,rpro:0.035,gind:1.00,rcp:0.085,solv:1.95,sdat:0.48,scp:0.52,rstoc:55,rcr:65,rdat:72},
-  '20':{name:'Fabricarea substantelor si produselor chimice',lg:1.50,lc:0.80,li:0.35,rpro:0.040,gind:1.05,rcp:0.088,solv:1.95,sdat:0.48,scp:0.52,rstoc:65,rcr:70,rdat:75},
-  '21':{name:'Fabricarea produselor farmaceutice',lg:1.55,lc:0.85,li:0.38,rpro:0.055,gind:0.90,rcp:0.110,solv:2.10,sdat:0.45,scp:0.55,rstoc:60,rcr:65,rdat:70},
-  '22':{name:'Fabricarea produselor din cauciuc si mase plastice',lg:1.40,lc:0.72,li:0.28,rpro:0.032,gind:1.20,rcp:0.075,solv:1.82,sdat:0.52,scp:0.48,rstoc:70,rcr:72,rdat:80},
-  '23':{name:'Fabricarea altor produse din minerale nemetalice',lg:1.42,lc:0.74,li:0.30,rpro:0.035,gind:1.15,rcp:0.078,solv:1.85,sdat:0.51,scp:0.49,rstoc:68,rcr:70,rdat:78},
-  '24':{name:'Industria metalurgica',lg:1.38,lc:0.70,li:0.27,rpro:0.028,gind:1.28,rcp:0.070,solv:1.78,sdat:0.53,scp:0.47,rstoc:72,rcr:76,rdat:83},
-  '25':{name:'Fabricarea produselor metalice',lg:1.38,lc:0.70,li:0.27,rpro:0.030,gind:1.25,rcp:0.072,solv:1.80,sdat:0.53,scp:0.47,rstoc:72,rcr:75,rdat:82},
-  '26':{name:'Fabricarea calculatoarelor si echipamentelor electronice',lg:1.55,lc:0.85,li:0.38,rpro:0.045,gind:0.95,rcp:0.095,solv:2.00,sdat:0.46,scp:0.54,rstoc:55,rcr:68,rdat:72},
-  '27':{name:'Fabricarea echipamentelor electrice',lg:1.50,lc:0.80,li:0.35,rpro:0.040,gind:1.00,rcp:0.090,solv:1.95,sdat:0.48,scp:0.52,rstoc:60,rcr:70,rdat:75},
-  '28':{name:'Fabricarea masinilor si utilajelor',lg:1.42,lc:0.74,li:0.30,rpro:0.033,gind:1.15,rcp:0.078,solv:1.85,sdat:0.51,scp:0.49,rstoc:70,rcr:74,rdat:80},
-  '29':{name:'Fabricarea autovehiculelor',lg:1.30,lc:0.68,li:0.25,rpro:0.025,gind:1.35,rcp:0.065,solv:1.72,sdat:0.55,scp:0.45,rstoc:75,rcr:80,rdat:85},
-  '30':{name:'Fabricarea altor mijloace de transport',lg:1.35,lc:0.70,li:0.27,rpro:0.028,gind:1.28,rcp:0.068,solv:1.75,sdat:0.54,scp:0.46,rstoc:72,rcr:78,rdat:83},
-  '31':{name:'Fabricarea mobilei',lg:1.38,lc:0.70,li:0.27,rpro:0.030,gind:1.20,rcp:0.070,solv:1.80,sdat:0.52,scp:0.48,rstoc:72,rcr:75,rdat:82},
-  '32':{name:'Alte activitati de productie industriala',lg:1.40,lc:0.72,li:0.28,rpro:0.030,gind:1.18,rcp:0.072,solv:1.82,sdat:0.51,scp:0.49,rstoc:70,rcr:73,rdat:80},
-  '33':{name:'Repararea si instalarea masinilor si echipamentelor',lg:1.42,lc:0.78,li:0.32,rpro:0.035,gind:1.05,rcp:0.080,solv:1.85,sdat:0.49,scp:0.51,rstoc:45,rcr:75,rdat:78},
-  '35':{name:'Productia si furnizarea de energie electrica si termica',lg:1.40,lc:0.75,li:0.30,rpro:0.055,gind:0.80,rcp:0.100,solv:2.20,sdat:0.42,scp:0.58,rstoc:30,rcr:85,rdat:75},
-  '36':{name:'Captarea, tratarea si distributia apei',lg:1.55,lc:0.72,li:0.28,rpro:0.045,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:25,rcr:90,rdat:80},
-  '37':{name:'Colectarea si epurarea apelor uzate',lg:1.55,lc:0.72,li:0.28,rpro:0.045,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:25,rcr:88,rdat:80},
-  '38':{name:'Colectarea, tratarea si eliminarea deseurilor',lg:1.52,lc:0.70,li:0.28,rpro:0.042,gind:0.92,rcp:0.082,solv:2.08,sdat:0.45,scp:0.55,rstoc:28,rcr:85,rdat:80},
-  '39':{name:'Activitati si servicii de decontaminare',lg:1.50,lc:0.70,li:0.28,rpro:0.042,gind:0.93,rcp:0.082,solv:2.05,sdat:0.45,scp:0.55,rstoc:30,rcr:82,rdat:78},
-  '41':{name:'Constructia de cladiri',lg:1.22,lc:0.82,li:0.26,rpro:0.032,gind:1.55,rcp:0.072,solv:1.62,sdat:0.58,scp:0.42,rstoc:48,rcr:108,rdat:95},
-  '42':{name:'Lucrari de geniu civil',lg:1.18,lc:0.78,li:0.24,rpro:0.028,gind:1.65,rcp:0.068,solv:1.58,sdat:0.60,scp:0.40,rstoc:42,rcr:115,rdat:98},
-  '43':{name:'Lucrari speciale de constructii',lg:1.22,lc:0.80,li:0.25,rpro:0.030,gind:1.58,rcp:0.070,solv:1.60,sdat:0.59,scp:0.41,rstoc:45,rcr:112,rdat:96},
-  '45':{name:'Comert cu ridicata si cu amanuntul al autovehiculelor',lg:1.28,lc:0.65,li:0.22,rpro:0.025,gind:1.45,rcp:0.065,solv:1.68,sdat:0.58,scp:0.42,rstoc:55,rcr:65,rdat:80},
-  '46':{name:'Comert cu ridicata, cu exceptia comertului cu autovehicule',lg:1.35,lc:0.72,li:0.28,rpro:0.025,gind:1.35,rcp:0.070,solv:1.78,sdat:0.55,scp:0.45,rstoc:55,rcr:72,rdat:82},
-  '47':{name:'Comert cu amanuntul, cu exceptia autovehiculelor',lg:1.40,lc:0.55,li:0.35,rpro:0.020,gind:1.30,rcp:0.065,solv:1.80,sdat:0.54,scp:0.46,rstoc:45,rcr:30,rdat:65},
-  '49':{name:'Transporturi terestre si transport prin conducte',lg:1.35,lc:0.85,li:0.38,rpro:0.035,gind:1.25,rcp:0.080,solv:1.78,sdat:0.53,scp:0.47,rstoc:20,rcr:80,rdat:80},
-  '50':{name:'Transporturi pe apa',lg:1.38,lc:0.82,li:0.38,rpro:0.038,gind:1.18,rcp:0.082,solv:1.82,sdat:0.51,scp:0.49,rstoc:22,rcr:78,rdat:78},
-  '51':{name:'Transporturi aeriene',lg:1.35,lc:0.82,li:0.38,rpro:0.035,gind:1.22,rcp:0.078,solv:1.78,sdat:0.52,scp:0.48,rstoc:18,rcr:80,rdat:80},
-  '52':{name:'Depozitare si activitati auxiliare transporturilor',lg:1.40,lc:0.88,li:0.40,rpro:0.040,gind:1.10,rcp:0.085,solv:1.90,sdat:0.49,scp:0.51,rstoc:15,rcr:82,rdat:75},
-  '53':{name:'Activitati de posta si curierat',lg:1.38,lc:0.88,li:0.42,rpro:0.035,gind:1.12,rcp:0.080,solv:1.85,sdat:0.50,scp:0.50,rstoc:10,rcr:80,rdat:75},
-  '55':{name:'Hoteluri si alte facilitati de cazare',lg:1.50,lc:0.60,li:0.35,rpro:0.040,gind:0.95,rcp:0.080,solv:2.05,sdat:0.47,scp:0.53,rstoc:25,rcr:45,rdat:65},
-  '56':{name:'Restaurante si alte activitati de servicii de alimentatie',lg:1.30,lc:0.65,li:0.38,rpro:0.030,gind:1.20,rcp:0.072,solv:1.75,sdat:0.52,scp:0.48,rstoc:20,rcr:30,rdat:55},
-  '58':{name:'Activitati de editare',lg:1.65,lc:1.10,li:0.55,rpro:0.065,gind:0.80,rcp:0.150,solv:2.30,sdat:0.40,scp:0.60,rstoc:35,rcr:65,rdat:60},
-  '59':{name:'Activitati de productie cinematografica, video si TV',lg:1.60,lc:1.05,li:0.50,rpro:0.060,gind:0.85,rcp:0.140,solv:2.25,sdat:0.41,scp:0.59,rstoc:20,rcr:65,rdat:58},
-  '60':{name:'Activitati de radiodifuziune si televiziune',lg:1.60,lc:1.05,li:0.50,rpro:0.060,gind:0.85,rcp:0.140,solv:2.25,sdat:0.41,scp:0.59,rstoc:15,rcr:65,rdat:58},
-  '61':{name:'Telecomunicatii',lg:1.80,lc:1.30,li:0.70,rpro:0.090,gind:0.60,rcp:0.220,solv:2.80,sdat:0.35,scp:0.65,rstoc:10,rcr:58,rdat:50},
-  '62':{name:'Activitati de servicii in tehnologia informatiei',lg:2.20,lc:1.60,li:0.90,rpro:0.120,gind:0.45,rcp:0.300,solv:3.50,sdat:0.27,scp:0.73,rstoc:10,rcr:55,rdat:45},
-  '63':{name:'Activitati de servicii informatice',lg:2.10,lc:1.55,li:0.85,rpro:0.110,gind:0.50,rcp:0.280,solv:3.20,sdat:0.29,scp:0.71,rstoc:10,rcr:55,rdat:46},
-  '64':{name:'Intermedieri financiare',lg:1.80,lc:1.20,li:0.65,rpro:0.080,gind:0.60,rcp:0.180,solv:3.00,sdat:0.35,scp:0.65,rstoc:5,rcr:60,rdat:50},
-  '65':{name:'Asigurari, reasigurari si fonduri de pensii',lg:1.85,lc:1.25,li:0.70,rpro:0.075,gind:0.58,rcp:0.175,solv:3.05,sdat:0.34,scp:0.66,rstoc:5,rcr:58,rdat:50},
-  '66':{name:'Activitati auxiliare intermedierilor financiare',lg:1.80,lc:1.20,li:0.65,rpro:0.080,gind:0.60,rcp:0.180,solv:2.90,sdat:0.36,scp:0.64,rstoc:5,rcr:60,rdat:50},
-  '68':{name:'Tranzactii imobiliare',lg:1.60,lc:0.70,li:0.35,rpro:0.060,gind:0.75,rcp:0.095,solv:2.40,sdat:0.40,scp:0.60,rstoc:50,rcr:80,rdat:70},
-  '69':{name:'Activitati juridice si de contabilitate',lg:1.80,lc:1.30,li:0.70,rpro:0.075,gind:0.65,rcp:0.175,solv:2.80,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55},
-  '70':{name:'Activitati ale directiilor; consultanta manageriala',lg:1.80,lc:1.30,li:0.70,rpro:0.075,gind:0.65,rcp:0.175,solv:2.80,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55},
-  '71':{name:'Arhitectura, inginerie, proiectare tehnica',lg:1.78,lc:1.28,li:0.68,rpro:0.072,gind:0.68,rcp:0.168,solv:2.75,sdat:0.38,scp:0.62,rstoc:10,rcr:68,rdat:58},
-  '72':{name:'Cercetare-dezvoltare',lg:1.75,lc:1.25,li:0.65,rpro:0.065,gind:0.70,rcp:0.155,solv:2.70,sdat:0.39,scp:0.61,rstoc:12,rcr:68,rdat:58},
-  '73':{name:'Publicitate si cercetare de piata',lg:1.75,lc:1.28,li:0.68,rpro:0.070,gind:0.68,rcp:0.162,solv:2.72,sdat:0.38,scp:0.62,rstoc:10,rcr:65,rdat:55},
-  '74':{name:'Alte activitati profesionale, stiintifice si tehnice',lg:1.78,lc:1.28,li:0.68,rpro:0.070,gind:0.67,rcp:0.165,solv:2.75,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55},
-  '75':{name:'Activitati veterinare',lg:1.70,lc:1.10,li:0.55,rpro:0.065,gind:0.75,rcp:0.155,solv:2.60,sdat:0.40,scp:0.60,rstoc:25,rcr:55,rdat:52},
-  '77':{name:'Activitati de inchiriere si leasing',lg:1.55,lc:0.90,li:0.45,rpro:0.050,gind:0.85,rcp:0.108,solv:2.20,sdat:0.43,scp:0.57,rstoc:15,rcr:80,rdat:68},
-  '78':{name:'Activitati de servicii pentru forta de munca',lg:1.55,lc:0.95,li:0.48,rpro:0.040,gind:0.95,rcp:0.098,solv:2.15,sdat:0.45,scp:0.55,rstoc:10,rcr:75,rdat:65},
-  '79':{name:'Agentii de turism si asistenta turistica',lg:1.52,lc:0.90,li:0.45,rpro:0.038,gind:0.95,rcp:0.095,solv:2.10,sdat:0.45,scp:0.55,rstoc:8,rcr:75,rdat:65},
-  '80':{name:'Activitati de investigatii si protectie',lg:1.50,lc:0.90,li:0.45,rpro:0.038,gind:0.98,rcp:0.092,solv:2.08,sdat:0.46,scp:0.54,rstoc:8,rcr:75,rdat:65},
-  '81':{name:'Activitati de servicii suport pentru cladiri',lg:1.50,lc:0.88,li:0.42,rpro:0.035,gind:1.00,rcp:0.090,solv:2.05,sdat:0.46,scp:0.54,rstoc:10,rcr:78,rdat:68},
-  '82':{name:'Activitati de secretariat si servicii suport',lg:1.55,lc:0.90,li:0.45,rpro:0.040,gind:0.95,rcp:0.095,solv:2.15,sdat:0.45,scp:0.55,rstoc:10,rcr:75,rdat:65},
-  '85':{name:'Invatamant',lg:1.60,lc:0.90,li:0.45,rpro:0.045,gind:0.80,rcp:0.100,solv:2.30,sdat:0.42,scp:0.58,rstoc:15,rcr:55,rdat:50},
-  '86':{name:'Activitati referitoare la sanatatea umana',lg:1.75,lc:1.00,li:0.50,rpro:0.055,gind:0.75,rcp:0.120,solv:2.50,sdat:0.40,scp:0.60,rstoc:20,rcr:60,rdat:55},
-  '87':{name:'Servicii de ingrijire in institutii rezidentiale',lg:1.72,lc:0.98,li:0.48,rpro:0.048,gind:0.78,rcp:0.112,solv:2.45,sdat:0.41,scp:0.59,rstoc:22,rcr:58,rdat:55},
-  '88':{name:'Activitati de asistenta sociala, fara cazare',lg:1.70,lc:0.95,li:0.48,rpro:0.045,gind:0.80,rcp:0.108,solv:2.40,sdat:0.42,scp:0.58,rstoc:20,rcr:58,rdat:55},
-  '90':{name:'Activitati de creatie, artistice si spectacole',lg:1.45,lc:0.80,li:0.38,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:20,rcr:65,rdat:60},
-  '91':{name:'Activitati ale bibliotecilor, muzeelor si alte activitati culturale',lg:1.45,lc:0.80,li:0.38,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:18,rcr:62,rdat:58},
-  '92':{name:'Activitati de jocuri de noroc si pariuri',lg:1.50,lc:0.85,li:0.45,rpro:0.040,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:10,rcr:40,rdat:55},
-  '93':{name:'Activitati sportive, recreative si de divertisment',lg:1.45,lc:0.80,li:0.40,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:15,rcr:60,rdat:58},
-  '94':{name:'Activitati ale organizatiilor si asociatiilor',lg:1.45,lc:0.85,li:0.40,rpro:0.035,gind:0.90,rcp:0.080,solv:2.00,sdat:0.44,scp:0.56,rstoc:15,rcr:62,rdat:60},
-  '95':{name:'Repararea calculatoarelor si bunurilor personale',lg:1.50,lc:0.95,li:0.50,rpro:0.040,gind:0.85,rcp:0.090,solv:2.10,sdat:0.43,scp:0.57,rstoc:20,rcr:55,rdat:55},
-  '96':{name:'Alte activitati de servicii',lg:1.45,lc:0.85,li:0.40,rpro:0.035,gind:0.90,rcp:0.080,solv:2.00,sdat:0.44,scp:0.56,rstoc:15,rcr:60,rdat:60},
+  '01':{name:'Agricultura, vanatoare si servicii anexe',lg:1.60,lc:0.60,li:0.25,rpro:0.040,gind:0.90,rcp:0.075,solv:2.10,sdat:0.45,scp:0.55,rstoc:120,rcr:60,rdat:70,rai:280,rdb:18,sac:0.42,sai:0.58},
+  '02':{name:'Silvicultura si exploatare forestiera',lg:1.75,lc:0.70,li:0.30,rpro:0.035,gind:0.85,rcp:0.065,solv:2.20,sdat:0.43,scp:0.57,rstoc:95,rcr:55,rdat:65,rai:300,rdb:18,sac:0.38,sai:0.62},
+  '03':{name:'Pescuit si acvacultura',lg:1.55,lc:0.62,li:0.28,rpro:0.038,gind:0.92,rcp:0.072,solv:2.05,sdat:0.44,scp:0.56,rstoc:115,rcr:58,rdat:68,rai:260,rdb:18,sac:0.44,sai:0.56},
+  '05':{name:'Extractia carbunelui',lg:1.50,lc:0.78,li:0.38,rpro:0.050,gind:0.88,rcp:0.095,solv:2.05,sdat:0.45,scp:0.55,rstoc:75,rcr:68,rdat:72,rai:380,rdb:22,sac:0.35,sai:0.65},
+  '06':{name:'Extractia petrolului si gazelor naturale',lg:1.55,lc:0.80,li:0.40,rpro:0.060,gind:0.80,rcp:0.110,solv:2.20,sdat:0.42,scp:0.58,rstoc:65,rcr:65,rdat:70,rai:420,rdb:25,sac:0.33,sai:0.67},
+  '07':{name:'Extractia minereurilor metalifere',lg:1.48,lc:0.75,li:0.35,rpro:0.045,gind:0.92,rcp:0.088,solv:2.00,sdat:0.46,scp:0.54,rstoc:80,rcr:70,rdat:75,rai:400,rdb:22,sac:0.35,sai:0.65},
+  '08':{name:'Alte industrii extractive',lg:1.48,lc:0.75,li:0.35,rpro:0.042,gind:0.94,rcp:0.086,solv:1.98,sdat:0.47,scp:0.53,rstoc:82,rcr:72,rdat:76,rai:380,rdb:22,sac:0.36,sai:0.64},
+  '09':{name:'Activitati de servicii anexe extractiei',lg:1.42,lc:0.78,li:0.35,rpro:0.040,gind:1.00,rcp:0.085,solv:1.92,sdat:0.49,scp:0.51,rstoc:40,rcr:75,rdat:78,rai:280,rdb:25,sac:0.45,sai:0.55},
+  '10':{name:'Industria alimentara',lg:1.35,lc:0.72,li:0.28,rpro:0.030,gind:1.30,rcp:0.080,solv:1.75,sdat:0.54,scp:0.46,rstoc:55,rcr:65,rdat:80,rai:200,rdb:22,sac:0.52,sai:0.48},
+  '11':{name:'Fabricarea bauturilor',lg:1.45,lc:0.70,li:0.32,rpro:0.045,gind:0.95,rcp:0.095,solv:2.05,sdat:0.47,scp:0.53,rstoc:70,rcr:60,rdat:75,rai:260,rdb:25,sac:0.48,sai:0.52},
+  '12':{name:'Fabricarea produselor din tutun',lg:1.45,lc:0.70,li:0.32,rpro:0.045,gind:0.95,rcp:0.095,solv:2.05,sdat:0.47,scp:0.53,rstoc:70,rcr:60,rdat:75,rai:260,rdb:25,sac:0.48,sai:0.52},
+  '13':{name:'Fabricarea produselor textile',lg:1.25,lc:0.65,li:0.22,rpro:0.025,gind:1.40,rcp:0.060,solv:1.65,sdat:0.56,scp:0.44,rstoc:80,rcr:85,rdat:90,rai:220,rdb:20,sac:0.56,sai:0.44},
+  '14':{name:'Fabricarea articolelor de imbracaminte',lg:1.28,lc:0.66,li:0.23,rpro:0.028,gind:1.35,rcp:0.063,solv:1.68,sdat:0.55,scp:0.45,rstoc:78,rcr:82,rdat:88,rai:200,rdb:20,sac:0.58,sai:0.42},
+  '15':{name:'Fabricarea pielii si produselor din piele',lg:1.28,lc:0.66,li:0.23,rpro:0.027,gind:1.38,rcp:0.062,solv:1.68,sdat:0.56,scp:0.44,rstoc:80,rcr:84,rdat:90,rai:210,rdb:20,sac:0.57,sai:0.43},
+  '16':{name:'Prelucrarea lemnului',lg:1.40,lc:0.70,li:0.28,rpro:0.030,gind:1.10,rcp:0.070,solv:1.80,sdat:0.50,scp:0.50,rstoc:75,rcr:70,rdat:78,rai:260,rdb:20,sac:0.5,sai:0.5},
+  '17':{name:'Fabricarea hartiei si cartonului',lg:1.35,lc:0.72,li:0.30,rpro:0.030,gind:1.15,rcp:0.075,solv:1.78,sdat:0.51,scp:0.49,rstoc:70,rcr:72,rdat:80,rai:280,rdb:22,sac:0.48,sai:0.52},
+  '18':{name:'Tiparire si reproducere',lg:1.35,lc:0.75,li:0.32,rpro:0.030,gind:1.10,rcp:0.075,solv:1.80,sdat:0.50,scp:0.50,rstoc:60,rcr:75,rdat:80,rai:200,rdb:22,sac:0.5,sai:0.5},
+  '19':{name:'Fabricarea produselor de cocserie si petrol',lg:1.45,lc:0.75,li:0.35,rpro:0.035,gind:1.00,rcp:0.085,solv:1.95,sdat:0.48,scp:0.52,rstoc:55,rcr:65,rdat:72,rai:300,rdb:22,sac:0.42,sai:0.58},
+  '20':{name:'Fabricarea substantelor si produselor chimice',lg:1.50,lc:0.80,li:0.35,rpro:0.040,gind:1.05,rcp:0.088,solv:1.95,sdat:0.48,scp:0.52,rstoc:65,rcr:70,rdat:75,rai:280,rdb:22,sac:0.45,sai:0.55},
+  '21':{name:'Fabricarea produselor farmaceutice',lg:1.55,lc:0.85,li:0.38,rpro:0.055,gind:0.90,rcp:0.110,solv:2.10,sdat:0.45,scp:0.55,rstoc:60,rcr:65,rdat:70,rai:240,rdb:25,sac:0.5,sai:0.5},
+  '22':{name:'Fabricarea produselor din cauciuc si mase plastice',lg:1.40,lc:0.72,li:0.28,rpro:0.032,gind:1.20,rcp:0.075,solv:1.82,sdat:0.52,scp:0.48,rstoc:70,rcr:72,rdat:80,rai:260,rdb:20,sac:0.5,sai:0.5},
+  '23':{name:'Fabricarea altor produse din minerale nemetalice',lg:1.42,lc:0.74,li:0.30,rpro:0.035,gind:1.15,rcp:0.078,solv:1.85,sdat:0.51,scp:0.49,rstoc:68,rcr:70,rdat:78,rai:300,rdb:22,sac:0.45,sai:0.55},
+  '24':{name:'Industria metalurgica',lg:1.38,lc:0.70,li:0.27,rpro:0.028,gind:1.28,rcp:0.070,solv:1.78,sdat:0.53,scp:0.47,rstoc:72,rcr:76,rdat:83,rai:280,rdb:18,sac:0.52,sai:0.48},
+  '25':{name:'Fabricarea produselor metalice',lg:1.38,lc:0.70,li:0.27,rpro:0.030,gind:1.25,rcp:0.072,solv:1.80,sdat:0.53,scp:0.47,rstoc:72,rcr:75,rdat:82,rai:260,rdb:20,sac:0.52,sai:0.48},
+  '26':{name:'Fabricarea calculatoarelor si echipamentelor electronice',lg:1.55,lc:0.85,li:0.38,rpro:0.045,gind:0.95,rcp:0.095,solv:2.00,sdat:0.46,scp:0.54,rstoc:55,rcr:68,rdat:72,rai:200,rdb:28,sac:0.55,sai:0.45},
+  '27':{name:'Fabricarea echipamentelor electrice',lg:1.50,lc:0.80,li:0.35,rpro:0.040,gind:1.00,rcp:0.090,solv:1.95,sdat:0.48,scp:0.52,rstoc:60,rcr:70,rdat:75,rai:220,rdb:25,sac:0.52,sai:0.48},
+  '28':{name:'Fabricarea masinilor si utilajelor',lg:1.42,lc:0.74,li:0.30,rpro:0.033,gind:1.15,rcp:0.078,solv:1.85,sdat:0.51,scp:0.49,rstoc:70,rcr:74,rdat:80,rai:240,rdb:22,sac:0.52,sai:0.48},
+  '29':{name:'Fabricarea autovehiculelor',lg:1.30,lc:0.68,li:0.25,rpro:0.025,gind:1.35,rcp:0.065,solv:1.72,sdat:0.55,scp:0.45,rstoc:75,rcr:80,rdat:85,rai:260,rdb:20,sac:0.55,sai:0.45},
+  '30':{name:'Fabricarea altor mijloace de transport',lg:1.35,lc:0.70,li:0.27,rpro:0.028,gind:1.28,rcp:0.068,solv:1.75,sdat:0.54,scp:0.46,rstoc:72,rcr:78,rdat:83,rai:280,rdb:22,sac:0.52,sai:0.48},
+  '31':{name:'Fabricarea mobilei',lg:1.38,lc:0.70,li:0.27,rpro:0.030,gind:1.20,rcp:0.070,solv:1.80,sdat:0.52,scp:0.48,rstoc:72,rcr:75,rdat:82,rai:240,rdb:22,sac:0.52,sai:0.48},
+  '32':{name:'Alte activitati de productie industriala',lg:1.40,lc:0.72,li:0.28,rpro:0.030,gind:1.18,rcp:0.072,solv:1.82,sdat:0.51,scp:0.49,rstoc:70,rcr:73,rdat:80,rai:230,rdb:22,sac:0.52,sai:0.48},
+  '33':{name:'Repararea si instalarea masinilor si echipamentelor',lg:1.42,lc:0.78,li:0.32,rpro:0.035,gind:1.05,rcp:0.080,solv:1.85,sdat:0.49,scp:0.51,rstoc:45,rcr:75,rdat:78,rai:180,rdb:28,sac:0.58,sai:0.42},
+  '35':{name:'Productia si furnizarea de energie electrica si termica',lg:1.40,lc:0.75,li:0.30,rpro:0.055,gind:0.80,rcp:0.100,solv:2.20,sdat:0.42,scp:0.58,rstoc:30,rcr:85,rdat:75,rai:480,rdb:20,sac:0.32,sai:0.68},
+  '36':{name:'Captarea, tratarea si distributia apei',lg:1.55,lc:0.72,li:0.28,rpro:0.045,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:25,rcr:90,rdat:80,rai:420,rdb:18,sac:0.35,sai:0.65},
+  '37':{name:'Colectarea si epurarea apelor uzate',lg:1.55,lc:0.72,li:0.28,rpro:0.045,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:25,rcr:88,rdat:80,rai:420,rdb:18,sac:0.35,sai:0.65},
+  '38':{name:'Colectarea, tratarea si eliminarea deseurilor',lg:1.52,lc:0.70,li:0.28,rpro:0.042,gind:0.92,rcp:0.082,solv:2.08,sdat:0.45,scp:0.55,rstoc:28,rcr:85,rdat:80,rai:380,rdb:20,sac:0.38,sai:0.62},
+  '39':{name:'Activitati si servicii de decontaminare',lg:1.50,lc:0.70,li:0.28,rpro:0.042,gind:0.93,rcp:0.082,solv:2.05,sdat:0.45,scp:0.55,rstoc:30,rcr:82,rdat:78,rai:320,rdb:22,sac:0.42,sai:0.58},
+  '41':{name:'Constructia de cladiri',lg:1.22,lc:0.82,li:0.26,rpro:0.032,gind:1.55,rcp:0.072,solv:1.62,sdat:0.58,scp:0.42,rstoc:48,rcr:108,rdat:95,rai:200,rdb:22,sac:0.62,sai:0.38},
+  '42':{name:'Lucrari de geniu civil',lg:1.18,lc:0.78,li:0.24,rpro:0.028,gind:1.65,rcp:0.068,solv:1.58,sdat:0.60,scp:0.40,rstoc:42,rcr:115,rdat:98,rai:220,rdb:20,sac:0.6,sai:0.4},
+  '43':{name:'Lucrari speciale de constructii',lg:1.22,lc:0.80,li:0.25,rpro:0.030,gind:1.58,rcp:0.070,solv:1.60,sdat:0.59,scp:0.41,rstoc:45,rcr:112,rdat:96,rai:210,rdb:22,sac:0.62,sai:0.38},
+  '45':{name:'Comert cu ridicata si cu amanuntul al autovehiculelor',lg:1.28,lc:0.65,li:0.22,rpro:0.025,gind:1.45,rcp:0.065,solv:1.68,sdat:0.58,scp:0.42,rstoc:55,rcr:65,rdat:80,rai:140,rdb:28,sac:0.65,sai:0.35},
+  '46':{name:'Comert cu ridicata, cu exceptia comertului cu autovehicule',lg:1.35,lc:0.72,li:0.28,rpro:0.025,gind:1.35,rcp:0.070,solv:1.78,sdat:0.55,scp:0.45,rstoc:55,rcr:72,rdat:82,rai:120,rdb:28,sac:0.68,sai:0.32},
+  '47':{name:'Comert cu amanuntul, cu exceptia autovehiculelor',lg:1.40,lc:0.55,li:0.35,rpro:0.020,gind:1.30,rcp:0.065,solv:1.80,sdat:0.54,scp:0.46,rstoc:45,rcr:30,rdat:65,rai:100,rdb:32,sac:0.72,sai:0.28},
+  '49':{name:'Transporturi terestre si transport prin conducte',lg:1.35,lc:0.85,li:0.38,rpro:0.035,gind:1.25,rcp:0.080,solv:1.78,sdat:0.53,scp:0.47,rstoc:20,rcr:80,rdat:80,rai:360,rdb:25,sac:0.38,sai:0.62},
+  '50':{name:'Transporturi pe apa',lg:1.38,lc:0.82,li:0.38,rpro:0.038,gind:1.18,rcp:0.082,solv:1.82,sdat:0.51,scp:0.49,rstoc:22,rcr:78,rdat:78,rai:400,rdb:25,sac:0.35,sai:0.65},
+  '51':{name:'Transporturi aeriene',lg:1.35,lc:0.82,li:0.38,rpro:0.035,gind:1.22,rcp:0.078,solv:1.78,sdat:0.52,scp:0.48,rstoc:18,rcr:80,rdat:80,rai:380,rdb:28,sac:0.38,sai:0.62},
+  '52':{name:'Depozitare si activitati auxiliare transporturilor',lg:1.40,lc:0.88,li:0.40,rpro:0.040,gind:1.10,rcp:0.085,solv:1.90,sdat:0.49,scp:0.51,rstoc:15,rcr:82,rdat:75,rai:300,rdb:28,sac:0.42,sai:0.58},
+  '53':{name:'Activitati de posta si curierat',lg:1.38,lc:0.88,li:0.42,rpro:0.035,gind:1.12,rcp:0.080,solv:1.85,sdat:0.50,scp:0.50,rstoc:10,rcr:80,rdat:75,rai:240,rdb:28,sac:0.45,sai:0.55},
+  '55':{name:'Hoteluri si alte facilitati de cazare',lg:1.50,lc:0.60,li:0.35,rpro:0.040,gind:0.95,rcp:0.080,solv:2.05,sdat:0.47,scp:0.53,rstoc:25,rcr:45,rdat:65,rai:360,rdb:30,sac:0.35,sai:0.65},
+  '56':{name:'Restaurante si alte activitati de servicii de alimentatie',lg:1.30,lc:0.65,li:0.38,rpro:0.030,gind:1.20,rcp:0.072,solv:1.75,sdat:0.52,scp:0.48,rstoc:20,rcr:30,rdat:55,rai:280,rdb:35,sac:0.42,sai:0.58},
+  '58':{name:'Activitati de editare',lg:1.65,lc:1.10,li:0.55,rpro:0.065,gind:0.80,rcp:0.150,solv:2.30,sdat:0.40,scp:0.60,rstoc:35,rcr:65,rdat:60,rai:120,rdb:38,sac:0.62,sai:0.38},
+  '59':{name:'Activitati de productie cinematografica, video si TV',lg:1.60,lc:1.05,li:0.50,rpro:0.060,gind:0.85,rcp:0.140,solv:2.25,sdat:0.41,scp:0.59,rstoc:20,rcr:65,rdat:58,rai:140,rdb:38,sac:0.58,sai:0.42},
+  '60':{name:'Activitati de radiodifuziune si televiziune',lg:1.60,lc:1.05,li:0.50,rpro:0.060,gind:0.85,rcp:0.140,solv:2.25,sdat:0.41,scp:0.59,rstoc:15,rcr:65,rdat:58,rai:160,rdb:35,sac:0.55,sai:0.45},
+  '61':{name:'Telecomunicatii',lg:1.80,lc:1.30,li:0.70,rpro:0.090,gind:0.60,rcp:0.220,solv:2.80,sdat:0.35,scp:0.65,rstoc:10,rcr:58,rdat:50,rai:360,rdb:50,sac:0.38,sai:0.62},
+  '62':{name:'Activitati de servicii in tehnologia informatiei',lg:2.20,lc:1.60,li:0.90,rpro:0.120,gind:0.45,rcp:0.300,solv:3.50,sdat:0.27,scp:0.73,rstoc:10,rcr:55,rdat:45,rai:60,rdb:50,sac:0.72,sai:0.28},
+  '63':{name:'Activitati de servicii informatice',lg:2.10,lc:1.55,li:0.85,rpro:0.110,gind:0.50,rcp:0.280,solv:3.20,sdat:0.29,scp:0.71,rstoc:10,rcr:55,rdat:46,rai:70,rdb:48,sac:0.7,sai:0.3},
+  '64':{name:'Intermedieri financiare',lg:1.80,lc:1.20,li:0.65,rpro:0.080,gind:0.60,rcp:0.180,solv:3.00,sdat:0.35,scp:0.65,rstoc:5,rcr:60,rdat:50,rai:180,rdb:65,sac:0.55,sai:0.45},
+  '65':{name:'Asigurari, reasigurari si fonduri de pensii',lg:1.85,lc:1.25,li:0.70,rpro:0.075,gind:0.58,rcp:0.175,solv:3.05,sdat:0.34,scp:0.66,rstoc:5,rcr:58,rdat:50,rai:160,rdb:68,sac:0.58,sai:0.42},
+  '66':{name:'Activitati auxiliare intermedierilor financiare',lg:1.80,lc:1.20,li:0.65,rpro:0.080,gind:0.60,rcp:0.180,solv:2.90,sdat:0.36,scp:0.64,rstoc:5,rcr:60,rdat:50,rai:140,rdb:65,sac:0.6,sai:0.4},
+  '68':{name:'Tranzactii imobiliare',lg:1.60,lc:0.70,li:0.35,rpro:0.060,gind:0.75,rcp:0.095,solv:2.40,sdat:0.40,scp:0.60,rstoc:50,rcr:80,rdat:70,rai:720,rdb:28,sac:0.25,sai:0.75},
+  '69':{name:'Activitati juridice si de contabilitate',lg:1.80,lc:1.30,li:0.70,rpro:0.075,gind:0.65,rcp:0.175,solv:2.80,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55,rai:100,rdb:50,sac:0.65,sai:0.35},
+  '70':{name:'Activitati ale directiilor; consultanta manageriala',lg:1.80,lc:1.30,li:0.70,rpro:0.075,gind:0.65,rcp:0.175,solv:2.80,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55,rai:80,rdb:52,sac:0.68,sai:0.32},
+  '71':{name:'Arhitectura, inginerie, proiectare tehnica',lg:1.78,lc:1.28,li:0.68,rpro:0.072,gind:0.68,rcp:0.168,solv:2.75,sdat:0.38,scp:0.62,rstoc:10,rcr:68,rdat:58,rai:100,rdb:50,sac:0.65,sai:0.35},
+  '72':{name:'Cercetare-dezvoltare',lg:1.75,lc:1.25,li:0.65,rpro:0.065,gind:0.70,rcp:0.155,solv:2.70,sdat:0.39,scp:0.61,rstoc:12,rcr:68,rdat:58,rai:120,rdb:48,sac:0.62,sai:0.38},
+  '73':{name:'Publicitate si cercetare de piata',lg:1.75,lc:1.28,li:0.68,rpro:0.070,gind:0.68,rcp:0.162,solv:2.72,sdat:0.38,scp:0.62,rstoc:10,rcr:65,rdat:55,rai:90,rdb:52,sac:0.68,sai:0.32},
+  '74':{name:'Alte activitati profesionale, stiintifice si tehnice',lg:1.78,lc:1.28,li:0.68,rpro:0.070,gind:0.67,rcp:0.165,solv:2.75,sdat:0.37,scp:0.63,rstoc:10,rcr:65,rdat:55,rai:95,rdb:50,sac:0.65,sai:0.35},
+  '75':{name:'Activitati veterinare',lg:1.70,lc:1.10,li:0.55,rpro:0.065,gind:0.75,rcp:0.155,solv:2.60,sdat:0.40,scp:0.60,rstoc:25,rcr:55,rdat:52,rai:140,rdb:40,sac:0.55,sai:0.45},
+  '77':{name:'Activitati de inchiriere si leasing',lg:1.55,lc:0.90,li:0.45,rpro:0.050,gind:0.85,rcp:0.108,solv:2.20,sdat:0.43,scp:0.57,rstoc:15,rcr:80,rdat:68,rai:380,rdb:35,sac:0.38,sai:0.62},
+  '78':{name:'Activitati de servicii pentru forta de munca',lg:1.55,lc:0.95,li:0.48,rpro:0.040,gind:0.95,rcp:0.098,solv:2.15,sdat:0.45,scp:0.55,rstoc:10,rcr:75,rdat:65,rai:80,rdb:38,sac:0.65,sai:0.35},
+  '79':{name:'Agentii de turism si asistenta turistica',lg:1.52,lc:0.90,li:0.45,rpro:0.038,gind:0.95,rcp:0.095,solv:2.10,sdat:0.45,scp:0.55,rstoc:8,rcr:75,rdat:65,rai:80,rdb:40,sac:0.7,sai:0.3},
+  '80':{name:'Activitati de investigatii si protectie',lg:1.50,lc:0.90,li:0.45,rpro:0.038,gind:0.98,rcp:0.092,solv:2.08,sdat:0.46,scp:0.54,rstoc:8,rcr:75,rdat:65,rai:120,rdb:38,sac:0.62,sai:0.38},
+  '81':{name:'Activitati de servicii suport pentru cladiri',lg:1.50,lc:0.88,li:0.42,rpro:0.035,gind:1.00,rcp:0.090,solv:2.05,sdat:0.46,scp:0.54,rstoc:10,rcr:78,rdat:68,rai:100,rdb:40,sac:0.62,sai:0.38},
+  '82':{name:'Activitati de secretariat si servicii suport',lg:1.55,lc:0.90,li:0.45,rpro:0.040,gind:0.95,rcp:0.095,solv:2.15,sdat:0.45,scp:0.55,rstoc:10,rcr:75,rdat:65,rai:80,rdb:40,sac:0.65,sai:0.35},
+  '85':{name:'Invatamant',lg:1.60,lc:0.90,li:0.45,rpro:0.045,gind:0.80,rcp:0.100,solv:2.30,sdat:0.42,scp:0.58,rstoc:15,rcr:55,rdat:50,rai:200,rdb:38,sac:0.52,sai:0.48},
+  '86':{name:'Activitati referitoare la sanatatea umana',lg:1.75,lc:1.00,li:0.50,rpro:0.055,gind:0.75,rcp:0.120,solv:2.50,sdat:0.40,scp:0.60,rstoc:20,rcr:60,rdat:55,rai:240,rdb:38,sac:0.48,sai:0.52},
+  '87':{name:'Servicii de ingrijire in institutii rezidentiale',lg:1.72,lc:0.98,li:0.48,rpro:0.048,gind:0.78,rcp:0.112,solv:2.45,sdat:0.41,scp:0.59,rstoc:22,rcr:58,rdat:55,rai:260,rdb:35,sac:0.45,sai:0.55},
+  '88':{name:'Activitati de asistenta sociala, fara cazare',lg:1.70,lc:0.95,li:0.48,rpro:0.045,gind:0.80,rcp:0.108,solv:2.40,sdat:0.42,scp:0.58,rstoc:20,rcr:58,rdat:55,rai:220,rdb:38,sac:0.5,sai:0.5},
+  '90':{name:'Activitati de creatie, artistice si spectacole',lg:1.45,lc:0.80,li:0.38,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:20,rcr:65,rdat:60,rai:180,rdb:35,sac:0.55,sai:0.45},
+  '91':{name:'Activitati ale bibliotecilor, muzeelor si alte activitati culturale',lg:1.45,lc:0.80,li:0.38,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:18,rcr:62,rdat:58,rai:200,rdb:32,sac:0.52,sai:0.48},
+  '92':{name:'Activitati de jocuri de noroc si pariuri',lg:1.50,lc:0.85,li:0.45,rpro:0.040,gind:0.90,rcp:0.085,solv:2.10,sdat:0.44,scp:0.56,rstoc:10,rcr:40,rdat:55,rai:160,rdb:42,sac:0.55,sai:0.45},
+  '93':{name:'Activitati sportive, recreative si de divertisment',lg:1.45,lc:0.80,li:0.40,rpro:0.030,gind:0.95,rcp:0.075,solv:2.05,sdat:0.45,scp:0.55,rstoc:15,rcr:60,rdat:58,rai:220,rdb:38,sac:0.5,sai:0.5},
+  '94':{name:'Activitati ale organizatiilor si asociatiilor',lg:1.45,lc:0.85,li:0.40,rpro:0.035,gind:0.90,rcp:0.080,solv:2.00,sdat:0.44,scp:0.56,rstoc:15,rcr:62,rdat:60,rai:140,rdb:40,sac:0.58,sai:0.42},
+  '95':{name:'Repararea calculatoarelor si bunurilor personale',lg:1.50,lc:0.95,li:0.50,rpro:0.040,gind:0.85,rcp:0.090,solv:2.10,sdat:0.43,scp:0.57,rstoc:20,rcr:55,rdat:55,rai:80,rdb:42,sac:0.65,sai:0.35},
+  '96':{name:'Alte activitati de servicii',lg:1.45,lc:0.85,li:0.40,rpro:0.035,gind:0.90,rcp:0.080,solv:2.00,sdat:0.44,scp:0.56,rstoc:15,rcr:60,rdat:60,rai:140,rdb:38,sac:0.58,sai:0.42},
 };
 
 function getCaenBenchmark(caenCode) {
@@ -1197,6 +1203,13 @@ function renderBenchmark(c) {
     {k:'solv', l:'Solvabilitate generala',        fmtp:v=>isFinite(v)?v.toFixed(2):'—',   inv:false, sc:5.0},
     {k:'sdat', l:'Rata structura datorii',        fmtp:fmtPct,                             inv:true,  sc:1.0},
     {k:'scp',  l:'Rata structura cap. propriu',   fmtp:fmtPct,                             inv:false, sc:1.0},
+    {k:'sac',  l:'Rata structura active circ.',   fmtp:fmtPct,                             inv:false, sc:1.0},
+    {k:'sai',  l:'Rata structura active imob.',   fmtp:fmtPct,                             inv:false, sc:1.0},
+    {k:'rai',  l:'Viteza rotatie active imob.',   fmtp:fmtZ,                               inv:true,  sc:720},
+    {k:'rstoc',l:'Viteza rotatie stocuri',        fmtp:fmtZ,                               inv:true,  sc:360},
+    {k:'rcr',  l:'Viteza rotatie creante',        fmtp:fmtZ,                               inv:true,  sc:360},
+    {k:'rdb',  l:'Viteza rotatie disponibilitati',fmtp:fmtZ,                               inv:true,  sc:180},
+    {k:'rdat', l:'Viteza rotatie datorii',        fmtp:fmtZ,                               inv:false, sc:180},
   ];
 
   // Normalize indicator to 0-100 score
@@ -1234,7 +1247,7 @@ function renderBenchmark(c) {
 
   // Bar chart — 5 key indicators (valori reale, nu normalizate)
   const bKeys   = ['lg','rpro','gind','rcp','solv'];
-  const bLabels = ['Lich.\ngenerala','Rata profit\n(%)','Grad\nindatorare','Rent. CP\n(%)','Solvabi-\nlitate'];
+  const bLabels = ['Lich.\ngenerala','Rata profit\n(%)','Grad\nindatorare','Rent. CP\n(%)','Solvabilitate'];
   function bVal(k, src) {
     const v = src[k];
     if (v === null || !isFinite(v)) return 0;
@@ -1377,6 +1390,110 @@ function onImport(e) {
   };
   reader.readAsText(file);
   e.target.value = '';
+}
+
+// ═══════════════════════════════════════════════
+// EXPORT REPORT
+// ═══════════════════════════════════════════════
+function exportReport() {
+  if (g('bil-body').textContent.includes('Calculeaza Analiza')) {
+    alert('Apasati mai intai "Calculeaza Analiza" pentru a exporta raportul.');
+    return;
+  }
+  const raw = readForm();
+  const p = enrich(raw.p), c = enrich(raw.c);
+  const firma = raw.denumire || 'Firma neinregistrata';
+  const yp = raw.yr_p || 'An precedent';
+  const yc = raw.yr_c || 'An curent';
+  const dateStr = new Date().toLocaleDateString('ro-RO');
+
+  // Input data table
+  const iRows = [
+    {sec:'Indicatori din bilant'},
+    {l:'Active imobilizate',p:n(raw.p.ai),c:n(raw.c.ai)},
+    {l:'Active circulante (calculat)',p:p.ac,c:c.ac,calc:true},
+    {l:'\u00a0\u00a0Stocuri',p:n(raw.p.stoc),c:n(raw.c.stoc)},
+    {l:'\u00a0\u00a0Creante',p:n(raw.p.cr),c:n(raw.c.cr)},
+    {l:'\u00a0\u00a0Casa si conturi la banci',p:n(raw.p.db),c:n(raw.c.db)},
+    {l:'Cheltuieli in avans',p:n(raw.p.chav),c:n(raw.c.chav)},
+    {l:'Total ACTIV (calculat)',p:p.at,c:c.at,calc:true},
+    {l:'Datorii',p:n(raw.p.dat),c:n(raw.c.dat)},
+    {l:'Venituri in avans',p:n(raw.p.vav),c:n(raw.c.vav)},
+    {l:'Provizioane',p:n(raw.p.prov),c:n(raw.c.prov)},
+    {l:'Capitaluri total',p:n(raw.p.cap),c:n(raw.c.cap)},
+    {l:'Total PASIV (calculat)',p:p.pt,c:c.pt,calc:true},
+    {sec:'Cont de profit si pierdere'},
+    {l:'Cifra de afaceri neta',p:n(raw.p.ca),c:n(raw.c.ca)},
+    {l:'Venituri totale',p:n(raw.p.vt),c:n(raw.c.vt)},
+    {l:'Cheltuieli totale',p:n(raw.p.ct),c:n(raw.c.ct)},
+    {l:'Profit net',p:n(raw.p.pn),c:n(raw.c.pn)},
+    {l:'Pierdere neta',p:n(raw.p.pien),c:n(raw.c.pien)},
+    {sec:'Date informative'},
+    {l:'Numar mediu salariati',p:n(raw.p.sal),c:n(raw.c.sal)},
+    {l:'Cod CAEN',p:raw.p.caen||'\u2014',c:raw.c.caen||'\u2014',txt:true},
+  ];
+  let iHtml = `<table><thead><tr><th style="width:50%">Indicator (lei)</th><th class="r">${yp}</th><th class="r">${yc}</th></tr></thead><tbody>`;
+  for (const r of iRows) {
+    if (r.sec) { iHtml += `<tr><td colspan="3" style="background:#0d2348;color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:7px 12px">${r.sec}</td></tr>`; continue; }
+    const st = r.calc ? 'background:#eff6ff;color:#1d4ed8;font-weight:700' : '';
+    iHtml += `<tr><td style="${st}">${r.l}</td><td class="r" style="${st}">${r.txt?r.p:fmt(r.p)}</td><td class="r" style="${st}">${r.txt?r.c:fmt(r.c)}</td></tr>`;
+  }
+  iHtml += '</tbody></table>';
+
+  // Charts as embedded images
+  let chartsHtml = '';
+  try {
+    if (g('bench-charts').style.display !== 'none') {
+      chartsHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <img style="width:100%;border:1px solid #e2e8f0;border-radius:6px" src="${g('chart-radar').toDataURL('image/png')}">
+        <img style="width:100%;border:1px solid #e2e8f0;border-radius:6px" src="${g('chart-bar').toDataURL('image/png')}">
+      </div>`;
+    }
+  } catch(e) {}
+
+  const benchInfo = g('bench-info-bar').style.display !== 'none'
+    ? `<p style="font-size:12px;color:#475569;margin:0 0 10px">${g('bench-info-bar').innerHTML}</p>` : '';
+  const benchTable = g('bench-tbl-wrap').style.display !== 'none'
+    ? `<table><thead><tr><th style="width:32%">Indicator</th><th class="r">Firma</th><th class="r">Mediana sector</th><th class="r">Media nationala</th><th>Pozitionare</th></tr></thead><tbody>${g('bench-table-body').innerHTML}</tbody></table>`
+    : '<p style="color:#999;font-style:italic;font-size:12px">Completati codul CAEN pentru benchmarking sectorial.</p>';
+
+  const css = `*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:12px;color:#1a2332;padding:28px 36px}h1{color:#0d2348;font-size:19px;font-weight:800;margin-bottom:3px}.sub{color:#0d2348;font-size:13px;font-weight:600;margin-bottom:2px}.meta{font-size:11px;color:#94a3b8}.rpt-hdr{border-bottom:3px solid #2563eb;padding-bottom:14px;margin-bottom:28px}.sec-title{font-size:11px;font-weight:700;color:#0d2348;padding:8px 0;border-bottom:2px solid #e2e8f0;margin:24px 0 10px;text-transform:uppercase;letter-spacing:.5px}table{width:100%;border-collapse:collapse;font-size:12px}thead th{background:#0d2348;color:#fff;padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}thead th.r{text-align:right}tbody tr:nth-child(even) td{background:#f8fafc}td{padding:7px 12px;border-bottom:1px solid #eef0f5}.r{text-align:right}.row-sec td{background:#eff6ff!important;color:#1d4ed8!important;font-weight:700!important}.row-sp td{height:4px!important;padding:0!important;border:none!important;background:transparent!important}.ok-badge{display:inline-block;background:#dcfce7;color:#15803d;font-weight:700;padding:2px 10px;border-radius:20px;font-size:11px;border:1px solid #bbf7d0}.err-badge{display:inline-block;background:#fee2e2;color:#dc2626;font-weight:700;padding:2px 10px;border-radius:20px;font-size:11px;border:1px solid #fecaca}.pos{color:#15803d;font-weight:700}.neg{color:#dc2626;font-weight:700}.inf-pos{color:#15803d;font-weight:700}.inf-neg{color:#dc2626;font-weight:700}.stat-main td{background:#eff6ff!important;color:#1d4ed8!important;font-weight:700!important}.ctrl-bar{display:flex;border-radius:6px;overflow:hidden;margin-top:10px;font-size:12px}.ctrl-ok .ctrl-icon{background:#16a34a;color:#fff;padding:10px 18px;font-weight:800;font-size:14px;display:flex;align-items:center}.ctrl-err .ctrl-icon{background:#dc2626;color:#fff;padding:10px 18px;font-weight:800;font-size:14px;display:flex;align-items:center}.ctrl-ok .ctrl-body{background:#f0fdf4;color:#166534;padding:10px 14px;flex:1;border:1px solid #bbf7d0;border-left:none;display:flex;align-items:center}.ctrl-err .ctrl-body{background:#fff5f5;color:#991b1b;padding:10px 14px;flex:1;border:1px solid #fecaca;border-left:none;display:flex;align-items:center}@page{margin:15mm}@media print{body{padding:0}}`;
+
+  const html = `<!DOCTYPE html>
+<html lang="ro">
+<head><meta charset="UTF-8"><title>Raport Analiza - ${firma} - ${yc}</title><style>${css}</style></head>
+<body>
+<div class="rpt-hdr">
+  <h1>Analiza Economico-Financiara</h1>
+  <div class="sub">${firma}</div>
+  <div class="meta">An precedent: ${yp} &nbsp;|&nbsp; An curent: ${yc} &nbsp;|&nbsp; Generat: ${dateStr}</div>
+</div>
+<div class="sec-title">Date de Intrare</div>
+${iHtml}
+<div class="sec-title">Bilant Functional</div>
+<table><thead><tr><th style="width:55%">Indicatori (lei)</th><th class="r">${yp}</th><th class="r">${yc}</th></tr></thead>
+<tbody>${g('bil-body').innerHTML}</tbody></table>
+${g('bil-ctrl').innerHTML}
+<div class="sec-title">Analiza Bilant</div>
+<table><thead><tr><th style="width:38%">Indicator</th><th class="r">${yp}</th><th class="r">${yc}</th><th class="r">Valoare optima</th><th>Evaluare</th></tr></thead>
+<tbody>${g('analiza-body').innerHTML}</tbody></table>
+<div class="sec-title">Flux Numerar</div>
+<table><thead><tr><th style="width:40%">Indicator</th><th class="r" style="width:16%">Valoare (lei)</th><th>Explicatii</th></tr></thead>
+<tbody>${g('flux-body').innerHTML}</tbody></table>
+${g('flux-ctrl').innerHTML}
+<div class="sec-title">Analiza Statistica — Substitutia in Lant</div>
+<table><thead><tr><th style="width:7%">Nr.</th><th style="width:30%">Indicator</th><th style="width:30%">Formula</th><th class="r" style="width:12%">Influenta</th><th>Interpretare</th></tr></thead>
+<tbody>${g('stat-body').innerHTML}</tbody></table>
+<div class="sec-title">Benchmarking Sectorial</div>
+${benchInfo}${chartsHtml}${benchTable}
+</body></html>`;
+
+  const name = firma.replace(/[^a-zA-Z0-9]/g,'_');
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Raport_${name}_${yc}.html`; a.click();
+  URL.revokeObjectURL(url);
 }
 
 // ═══════════════════════════════════════════════

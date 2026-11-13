@@ -1,0 +1,16 @@
+{
+  "name": "Analiza Economico-Financiara",
+  "short_name": "AEF",
+  "description": "Aplicatie pentru analiza economico-financiara a firmelor",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#edf0f5",
+  "theme_color": "#1B4F9C",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
