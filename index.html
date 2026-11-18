@@ -704,7 +704,7 @@ function calculeaza() {
   renderAnaliza(p, c);
   renderFlux(p, c);
   renderStatistica(p, c);
-  renderBenchmark(c);
+  renderBenchmark(p, c);
   updateRptHeaders();
   refreshDerived();
   showTab('bilant');
@@ -828,7 +828,7 @@ function renderAnaliza(p, c) {
     { k:'scp',  l:'Rata structura capitaluri proprii',      opt:0.30,  fmtp: fmtPct },
     { k:'rpro', l:'Rata profitului',                        opt:'rata dobanda BNR', fmtp: fmtPct },
     { k:'solv', l:'Solvabilitate generala',                 opt:1.5,   fmtp: v=>isFinite(v)?v.toFixed(2):'—' },
-    { k:'gind', l:'Grad de indatorare',                     opt:0.4,   fmtp: v=>isFinite(v)?v.toFixed(2):'—', inv:true },
+    { k:'gind', l:'Grad de indatorare',                     opt:2,     fmtp: v=>isFinite(v)?v.toFixed(2):'—', inv:true },
     { k:'rcp',  l:'Rentabilitate capital propriu',          opt:'rata dobanda BNR', fmtp: fmtPct },
     { k:'ract', l:'Rentabilitate active',                   opt:'rata dobanda BNR', fmtp: fmtPct }
   ];
@@ -1149,10 +1149,17 @@ function getCaenBenchmark(caenCode) {
 
 let _chartR = null, _chartB = null;
 
-function renderBenchmark(c) {
+function renderBenchmark(p, c) {
   const caenRaw = (g('c_caen')?.value || g('p_caen')?.value || '').trim();
   const sector  = getCaenBenchmark(caenRaw);
   const fi      = calcInd(c);
+
+  // Viteze rotatie: formula medie 2 ani (identica cu renderAnaliza)
+  fi.rai   = safe((n(p.ai)        + n(c.ai))        * 360, n(c.vt) * 2);
+  fi.rstoc = safe((n(p.stoc)      + n(c.stoc))      * 360, n(c.vt) * 2);
+  fi.rcr   = safe((p.cr_total     + c.cr_total)     * 360, n(c.vt) * 2);
+  fi.rdb   = safe((n(p.db)        + n(c.db))        * 360, n(c.vt) * 2);
+  fi.rdat  = safe((p.dat_total    + c.dat_total)    * 360, n(c.vt) * 2);
 
   const noData   = g('bench-no-data');
   const charts   = g('bench-charts');
@@ -1194,12 +1201,14 @@ function renderBenchmark(c) {
 
   // Indicator definitions
   const inds = [
+    {k:'pnet', l:'Patrimoniu net',                fmtp:v=>fmt(v)+' lei',                   inv:false, sc:1},
     {k:'lg',   l:'Lichiditate generala',         fmtp:fmtPct,                             inv:false, sc:3.0},
     {k:'lc',   l:'Lichiditate curenta',           fmtp:fmtPct,                             inv:false, sc:2.0},
     {k:'li',   l:'Lichiditate imediata',          fmtp:fmtPct,                             inv:false, sc:1.0},
     {k:'rpro', l:'Rata profitului',               fmtp:fmtPct,                             inv:false, sc:0.25},
     {k:'gind', l:'Grad de indatorare',            fmtp:v=>isFinite(v)?v.toFixed(2):'—',   inv:true,  sc:3.0},
     {k:'rcp',  l:'Rentabilitate capital propriu', fmtp:fmtPct,                             inv:false, sc:0.50},
+    {k:'ract', l:'Rentabilitate active',          fmtp:fmtPct,                             inv:false, sc:1.0, benchKey:'scp'},
     {k:'solv', l:'Solvabilitate generala',        fmtp:v=>isFinite(v)?v.toFixed(2):'—',   inv:false, sc:5.0},
     {k:'sdat', l:'Rata structura datorii',        fmtp:fmtPct,                             inv:true,  sc:1.0},
     {k:'scp',  l:'Rata structura cap. propriu',   fmtp:fmtPct,                             inv:false, sc:1.0},
@@ -1284,8 +1293,8 @@ function renderBenchmark(c) {
   let html = '';
   for (const ind of inds) {
     const fv = fi[ind.k];
-    const sv = bench[ind.k];
-    const nv = NAT[ind.k];
+    const sv = bench[ind.benchKey || ind.k];
+    const nv = NAT[ind.benchKey || ind.k];
     const fStr = ind.fmtp(fv);
     const sStr = ind.fmtp(sv);
     const nStr = ind.fmtp(nv);
