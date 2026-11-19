@@ -1205,7 +1205,7 @@ function renderBenchmark(p, c) {
 
   // Indicator definitions
   const inds = [
-    {k:'pnet', l:'Patrimoniu net',                fmtp:v=>fmt(v)+' lei',                   inv:false, sc:1},
+    {k:'pnet', l:'Patrimoniu net (% din active)',  fmtp:fmtPct,                             inv:false, sc:1.0, valueKey:'ract', benchKey:'scp'},
     {k:'lg',   l:'Lichiditate generala',         fmtp:fmtPct,                             inv:false, sc:3.0},
     {k:'lc',   l:'Lichiditate curenta',           fmtp:fmtPct,                             inv:false, sc:2.0},
     {k:'li',   l:'Lichiditate imediata',          fmtp:fmtPct,                             inv:false, sc:1.0},
@@ -1218,11 +1218,11 @@ function renderBenchmark(p, c) {
     {k:'scp',  l:'Rata structura cap. propriu',   fmtp:fmtPct,                             inv:false, sc:1.0},
     {k:'sac',  l:'Rata structura active circ.',   fmtp:fmtPct,                             inv:false, sc:1.0},
     {k:'sai',  l:'Rata structura active imob.',   fmtp:fmtPct,                             inv:false, sc:1.0},
-    {k:'rai',  l:'Viteza rotatie active imob.',   fmtp:fmtZ,                               inv:true,  sc:720},
-    {k:'rstoc',l:'Viteza rotatie stocuri',        fmtp:fmtZ,                               inv:true,  sc:360},
-    {k:'rcr',  l:'Viteza rotatie creante',        fmtp:fmtZ,                               inv:true,  sc:360},
-    {k:'rdb',  l:'Viteza rotatie disponibilitati',fmtp:fmtZ,                               inv:true,  sc:180},
-    {k:'rdat', l:'Viteza rotatie datorii',        fmtp:fmtZ,                               inv:false, sc:180},
+    {k:'rai',  l:'Viteza rotatie active imob.',   fmtp:fmtZ,                               inv:true,  sc:720, diffUnit:'zile'},
+    {k:'rstoc',l:'Viteza rotatie stocuri',        fmtp:fmtZ,                               inv:true,  sc:360, diffUnit:'zile'},
+    {k:'rcr',  l:'Viteza rotatie creante',        fmtp:fmtZ,                               inv:true,  sc:360, diffUnit:'zile'},
+    {k:'rdb',  l:'Viteza rotatie disponibilitati',fmtp:fmtZ,                               inv:true,  sc:180, diffUnit:'zile'},
+    {k:'rdat', l:'Viteza rotatie datorii',        fmtp:fmtZ,                               inv:false, sc:180, diffUnit:'zile'},
   ];
 
   // Normalize indicator to 0-100 score
@@ -1296,7 +1296,7 @@ function renderBenchmark(p, c) {
   // Table
   let html = '';
   for (const ind of inds) {
-    const fv = fi[ind.k];
+    const fv = fi[ind.valueKey || ind.k];
     const sv = bench[ind.benchKey || ind.k];
     const nv = NAT[ind.benchKey || ind.k];
     const fStr = ind.fmtp(fv);
@@ -1305,10 +1305,17 @@ function renderBenchmark(p, c) {
     let posHtml = '—';
     if (fv !== null && isFinite(fv) && sv !== null && isFinite(sv)) {
       const better = ind.inv ? fv <= sv : fv >= sv;
-      const pct    = sv !== 0 ? Math.round(Math.abs(fv-sv) / Math.abs(sv) * 100) : 0;
+      let diffStr = '';
+      if (ind.diffUnit) {
+        const diff = Math.round(fv - sv);
+        diffStr = ' (' + (diff >= 0 ? '+' : '') + diff + ' ' + ind.diffUnit + ')';
+      } else {
+        const pct = sv !== 0 ? Math.round(Math.abs(fv-sv) / Math.abs(sv) * 100) : 0;
+        if (pct > 0) diffStr = better ? ' +'+pct+'%' : ' -'+pct+'%';
+      }
       posHtml = better
-        ? `<span class="ok-badge">&#8593; Peste sector${pct>0?' +'+pct+'%':''}</span>`
-        : `<span class="err-badge">&#8595; Sub sector${pct>0?' -'+pct+'%':''}</span>`;
+        ? `<span class="ok-badge">&#8593; Peste sector${diffStr}</span>`
+        : `<span class="err-badge">&#8595; Sub sector${diffStr}</span>`;
     }
     html += `<tr><td>${ind.l}</td><td class="r">${fStr}</td><td class="r">${sStr}</td><td class="r">${nStr}</td><td>${posHtml}</td></tr>`;
   }
