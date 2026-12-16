@@ -5,8 +5,8 @@
 // 3. Copiaza "Project URL" si "anon public" key mai jos
 // ================================================================
 
-window.SUPABASE_URL      = 'SUPABASE_URL_PLACEHOLDER'
-window.SUPABASE_ANON_KEY = 'SUPABASE_ANON_KEY_PLACEHOLDER'
+window.SUPABASE_URL      = 'https://udggffogeizmxzmcvhbx.supabase.co'
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkZ2dmZm9nZWl6bXh6bWN2aGJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDE1MTUsImV4cCI6MjExMzAxNzUxNX0.Z-R3ptu746ykUvWUjg_g1VS0pHyLqoO_auts21fTiaA'
 
 // Dupa ce ai completat cheile de mai sus, ruleaza acest SQL
 // in Supabase > SQL Editor:
