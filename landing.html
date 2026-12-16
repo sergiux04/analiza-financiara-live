@@ -4,22 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Analiza Financiara Pro — Software de analiza economico-financiara</title>
-  <meta name="description" content="Software profesional de analiza economico-financiara si statistica pentru agenti economici. Bilant functional, indicatori, flux numerar, benchmarking CAEN." />
+  <meta name="description" content="Software profesional de analiza economico-financiara si statistica pentru agenti economici. Bilant functional, 18 indicatori, flux numerar, benchmarking CAEN." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --navy:   #0f1f3d;
-      --blue:   #1a3a6b;
-      --accent: #2563eb;
-      --light:  #f0f4ff;
-      --white:  #ffffff;
-      --gray:   #6b7280;
-      --text:   #1e293b;
-      --border: #e2e8f0;
+      --navy:    #080f1e;
+      --navy2:   #0f1f3d;
+      --blue:    #1a3a6b;
+      --accent:  #2563eb;
+      --accent2: #3b82f6;
+      --teal:    #0ea5e9;
+      --light:   #f0f4ff;
+      --white:   #ffffff;
+      --gray:    #94a3b8;
+      --gray2:   #64748b;
+      --text:    #1e293b;
+      --border:  #e2e8f0;
+      --glass:   rgba(255,255,255,0.06);
+      --glass-b: rgba(255,255,255,0.10);
     }
 
     html { scroll-behavior: smooth; }
@@ -29,222 +35,502 @@
       color: var(--text);
       background: var(--white);
       line-height: 1.6;
+      overflow-x: hidden;
     }
 
-    /* NAV */
+    /* =========================================
+       NAVBAR
+    ========================================= */
     nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      background: rgba(15, 31, 61, 0.97);
-      backdrop-filter: blur(8px);
-      padding: 0 2rem;
-      height: 64px;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 0 2.5rem;
+      height: 68px;
       display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transition: background .3s, box-shadow .3s;
+    }
+    nav.scrolled {
+      background: rgba(8, 15, 30, 0.96);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 rgba(255,255,255,.07);
     }
     .nav-logo {
       display: flex; align-items: center; gap: 10px;
-      color: var(--white); font-weight: 700; font-size: 1.1rem;
-      text-decoration: none;
+      color: var(--white); font-weight: 800; font-size: 1.05rem;
+      text-decoration: none; letter-spacing: -.01em;
     }
     .nav-logo-icon {
-      width: 32px; height: 32px; background: var(--accent);
-      border-radius: 8px; display: flex; align-items: center; justify-content: center;
-      font-size: 1rem;
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; box-shadow: 0 4px 12px rgba(37,99,235,.4);
     }
     .nav-links { display: flex; align-items: center; gap: 2rem; }
-    .nav-links a {
-      color: rgba(255,255,255,0.75); text-decoration: none;
-      font-size: 0.9rem; font-weight: 500;
+    .nav-links > a {
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      font-size: 0.875rem; font-weight: 500;
       transition: color .2s;
     }
-    .nav-links a:hover { color: var(--white); }
+    .nav-links > a:hover { color: var(--white); }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
       padding: .6rem 1.4rem; border-radius: 8px; font-weight: 600;
-      font-size: .9rem; text-decoration: none; cursor: pointer;
-      transition: all .2s; border: none; font-family: inherit;
+      font-size: .875rem; text-decoration: none; cursor: pointer;
+      transition: all .2s; border: none; font-family: inherit; white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: var(--white); }
-    .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,.4); }
-    .btn-outline { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,.4); }
-    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,.08); }
-    .btn-lg { padding: .85rem 2rem; font-size: 1rem; border-radius: 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      color: var(--white);
+      box-shadow: 0 2px 8px rgba(37,99,235,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,.5); }
+    .btn-ghost { background: var(--glass); color: var(--white); border: 1px solid var(--glass-b); }
+    .btn-ghost:hover { background: rgba(255,255,255,.12); }
+    .btn-lg { padding: .9rem 2.2rem; font-size: 1rem; border-radius: 10px; }
+    .btn-xl { padding: 1.05rem 2.5rem; font-size: 1.05rem; border-radius: 12px; }
 
-    /* HERO */
+    /* =========================================
+       HERO
+    ========================================= */
     .hero {
       min-height: 100vh;
-      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 60%, #1e3a8a 100%);
+      background: var(--navy);
       display: flex; align-items: center; justify-content: center;
-      text-align: center; padding: 7rem 2rem 4rem;
+      text-align: center; padding: 8rem 2rem 5rem;
       position: relative; overflow: hidden;
     }
+
+    /* Animated gradient mesh */
     .hero::before {
       content: '';
       position: absolute; inset: 0;
-      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(37,99,235,.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(14,165,233,.18) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 10%, rgba(99,102,241,.12) 0%, transparent 50%);
+      animation: meshMove 12s ease-in-out infinite alternate;
     }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(37,99,235,.25); border: 1px solid rgba(37,99,235,.5);
-      color: #93c5fd; padding: .35rem 1rem; border-radius: 20px;
-      font-size: .8rem; font-weight: 600; letter-spacing: .05em;
-      text-transform: uppercase; margin-bottom: 1.5rem;
+    @keyframes meshMove {
+      0%   { opacity: .8; transform: scale(1) rotate(0deg); }
+      100% { opacity: 1;  transform: scale(1.05) rotate(1deg); }
     }
+
+    /* Grid overlay */
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width: 500px; height: 500px; background: rgba(37,99,235,.15); top: -100px; left: -150px; animation: float1 18s ease-in-out infinite; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(14,165,233,.12); bottom: -80px; right: -100px; animation: float2 14s ease-in-out infinite; }
+    .orb-3 { width: 300px; height: 300px; background: rgba(99,102,241,.10); top: 40%; left: 55%; animation: float3 20s ease-in-out infinite; }
+    @keyframes float1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,40px) scale(1.1)} }
+    @keyframes float2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-40px,-50px) scale(1.08)} }
+    @keyframes float3 { 0%,100%{transform:translate(0,0)} 33%{transform:translate(30px,-30px)} 66%{transform:translate(-20px,20px)} }
+
+    .hero-inner { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(37,99,235,.2);
+      border: 1px solid rgba(59,130,246,.35);
+      color: #93c5fd; padding: .4rem 1.1rem; border-radius: 100px;
+      font-size: .78rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 2rem;
+      backdrop-filter: blur(8px);
+    }
+    .hero-eyebrow span { width: 6px; height: 6px; background: #60a5fa; border-radius: 50%; animation: pulse 2s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
     .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 800; color: var(--white); line-height: 1.15;
-      margin-bottom: 1.5rem; max-width: 800px; margin-left: auto; margin-right: auto;
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      font-weight: 900; color: var(--white); line-height: 1.1;
+      margin-bottom: 1.75rem; letter-spacing: -.03em;
     }
-    .hero h1 span { color: #60a5fa; }
-    .hero p {
-      font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255,255,255,.75);
-      max-width: 620px; margin: 0 auto 2.5rem;
+    .hero h1 .grad {
+      background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-    .hero-stats {
-      display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
-      margin-top: 4rem; padding-top: 3rem;
-      border-top: 1px solid rgba(255,255,255,.12);
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: rgba(255,255,255,.65);
+      max-width: 600px; margin: 0 auto 3rem; font-weight: 400; line-height: 1.7;
     }
-    .hero-stat { text-align: center; }
-    .hero-stat-num { font-size: 1.8rem; font-weight: 800; color: var(--white); }
-    .hero-stat-label { font-size: .85rem; color: rgba(255,255,255,.55); margin-top: .2rem; }
+    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
 
-    /* SECTIONS */
-    section { padding: 5rem 2rem; }
+    /* Fake dashboard preview */
+    .hero-dashboard {
+      max-width: 720px; margin: 0 auto;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; padding: 1.25rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 40px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.1);
+    }
+    .dash-topbar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; padding-bottom: .75rem;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .dash-dot { width:10px; height:10px; border-radius:50%; }
+    .dash-title { font-size:.75rem; color:rgba(255,255,255,.4); margin-left: auto; margin-right: auto; font-weight:500; }
+    .dash-tabs { display:flex; gap:.5rem; margin-left:auto; }
+    .dash-tab {
+      font-size:.7rem; padding:.25rem .7rem; border-radius:5px; color:rgba(255,255,255,.45);
+      background:rgba(255,255,255,.05); font-weight:500;
+    }
+    .dash-tab.active { background:rgba(37,99,235,.4); color:#93c5fd; }
+    .dash-grid { display:grid; grid-template-columns: repeat(4,1fr); gap:.6rem; }
+    .dash-kpi {
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; padding: .8rem;
+    }
+    .dash-kpi-label { font-size:.65rem; color:rgba(255,255,255,.4); margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.04em; }
+    .dash-kpi-val { font-size:1.3rem; font-weight:800; }
+    .dash-kpi-sub { font-size:.6rem; margin-top:.2rem; }
+    .ok  { color:#34d399; }
+    .warn{ color:#fbbf24; }
+    .inf { color:#60a5fa; }
+    .dash-bar-row { margin-top:.6rem; display:flex; flex-direction:column; gap:.4rem; }
+    .dash-bar-item { display:flex; align-items:center; gap:.6rem; }
+    .dash-bar-label { font-size:.65rem; color:rgba(255,255,255,.45); width:100px; flex-shrink:0; }
+    .dash-bar-track { flex:1; background:rgba(255,255,255,.07); border-radius:4px; height:6px; overflow:hidden; }
+    .dash-bar-fill { height:100%; border-radius:4px; }
+    .dash-bar-val { font-size:.65rem; color:rgba(255,255,255,.5); width:30px; text-align:right; flex-shrink:0; }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex; gap: 0; justify-content: center; flex-wrap: wrap;
+      margin-top: 3rem; padding-top: 2.5rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .stat-item {
+      text-align: center; padding: 0 2.5rem;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-size: 2rem; font-weight: 900; color: var(--white);
+      letter-spacing: -.03em;
+      background: linear-gradient(135deg, #fff 0%, #93c5fd 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: .78rem; color: rgba(255,255,255,.45); margin-top: .2rem; font-weight: 500; }
+
+    /* =========================================
+       TRUST BAR
+    ========================================= */
+    .trust-bar {
+      background: var(--light); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 1.4rem 2rem;
+    }
+    .trust-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+    }
+    .trust-label { font-size: .78rem; font-weight: 600; color: var(--gray2); text-transform: uppercase; letter-spacing: .07em; }
+    .trust-items { display:flex; gap:2rem; flex-wrap:wrap; align-items:center; }
+    .trust-item {
+      display:flex; align-items:center; gap:.5rem;
+      font-size: .82rem; font-weight: 600; color: var(--gray2);
+    }
+    .trust-item svg { opacity:.5; }
+
+    /* =========================================
+       SECTIONS
+    ========================================= */
+    section { padding: 6rem 2rem; }
     .container { max-width: 1100px; margin: 0 auto; }
-    .section-label {
-      font-size: .8rem; font-weight: 700; letter-spacing: .1em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: .75rem;
-    }
-    .section-title {
-      font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800;
-      color: var(--navy); line-height: 1.2; margin-bottom: 1rem;
-    }
-    .section-sub {
-      font-size: 1.05rem; color: var(--gray); max-width: 580px;
-    }
-    .section-header { margin-bottom: 3.5rem; }
-    .section-header.center { text-align: center; }
-    .section-header.center .section-sub { margin: 0 auto; }
 
-    /* FEATURES */
-    .features-bg { background: var(--light); }
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
+    .chip {
+      display: inline-block;
+      font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--accent);
+      background: rgba(37,99,235,.08); border: 1px solid rgba(37,99,235,.2);
+      padding: .3rem .9rem; border-radius: 100px; margin-bottom: 1rem;
     }
-    .feature-card {
-      background: var(--white); border-radius: 16px;
-      padding: 1.75rem; border: 1px solid var(--border);
+    .chip.light { color: #93c5fd; background: rgba(37,99,235,.2); border-color: rgba(59,130,246,.35); }
+    .s-title {
+      font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 900;
+      color: var(--navy2); line-height: 1.15; margin-bottom: 1rem;
+      letter-spacing: -.025em;
+    }
+    .s-title .grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .s-title.light { color: var(--white); }
+    .s-sub { font-size: 1.05rem; color: var(--gray2); max-width: 560px; line-height: 1.7; }
+    .s-header { margin-bottom: 3.5rem; }
+    .s-header.center { text-align: center; }
+    .s-header.center .s-sub { margin: 0 auto; }
+
+    /* Fade-in animation */
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* =========================================
+       FEATURES
+    ========================================= */
+    .features-section { background: #fafbff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media(max-width:900px){ .features-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:580px){ .features-grid { grid-template-columns: 1fr; } }
+
+    .feat-card {
+      background: var(--white); border-radius: 18px;
+      padding: 2rem; border: 1px solid var(--border);
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      position: relative; overflow: hidden;
+    }
+    .feat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      opacity: 0; transition: opacity .25s;
+    }
+    .feat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(15,31,61,.12); border-color: rgba(37,99,235,.2); }
+    .feat-card:hover::before { opacity: 1; }
+    .feat-num {
+      font-size: .7rem; font-weight: 800; color: rgba(37,99,235,.4);
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: .75rem;
+    }
+    .feat-icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1.1rem;
+    }
+    .feat-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy2); margin-bottom: .5rem; }
+    .feat-card p { font-size: .875rem; color: var(--gray2); line-height: 1.65; }
+
+    /* =========================================
+       HOW IT WORKS
+    ========================================= */
+    .how-wrap { display:grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items:center; }
+    @media(max-width:800px){ .how-wrap { grid-template-columns:1fr; gap:3rem; } }
+
+    .timeline { display:flex; flex-direction:column; gap:0; }
+    .tl-item { display:flex; gap:1.5rem; position:relative; }
+    .tl-item:not(:last-child)::after {
+      content:''; position:absolute; left:21px; top:52px;
+      width:2px; height:calc(100% - 12px);
+      background: linear-gradient(to bottom, rgba(37,99,235,.4), rgba(37,99,235,.05));
+    }
+    .tl-left { flex-shrink:0; display:flex; flex-direction:column; align-items:center; }
+    .tl-num {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      color: white; display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:.95rem;
+      box-shadow: 0 4px 14px rgba(37,99,235,.4);
+    }
+    .tl-body { padding-bottom: 2.5rem; }
+    .tl-body h3 { font-size:1.05rem; font-weight:700; color:var(--navy2); margin-bottom:.4rem; }
+    .tl-body p { font-size:.9rem; color:var(--gray2); line-height:1.65; }
+
+    /* Fake app card */
+    .app-preview {
+      background: linear-gradient(145deg, #0f1f3d, #1a3a6b);
+      border-radius: 20px; padding: 1.75rem;
+      box-shadow: 0 30px 70px rgba(8,15,30,.5), inset 0 1px 0 rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .app-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; }
+    .app-title-text { font-size:.8rem; font-weight:700; color:rgba(255,255,255,.8); }
+    .app-badge {
+      font-size:.65rem; font-weight:700; padding:.2rem .6rem; border-radius:100px;
+      background:rgba(52,211,153,.2); color:#34d399; border:1px solid rgba(52,211,153,.3);
+    }
+    .kpi-row { display:grid; grid-template-columns:repeat(2,1fr); gap:.6rem; margin-bottom:.75rem; }
+    .kpi-box {
+      background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07);
+      border-radius:12px; padding:.9rem;
+    }
+    .kpi-box .label { font-size:.6rem; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.05em; }
+    .kpi-box .val { font-size:1.4rem; font-weight:800; margin:.15rem 0; }
+    .kpi-box .hint { font-size:.6rem; }
+    .bench-row { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07); border-radius:12px; padding:.9rem; }
+    .bench-title { font-size:.65rem; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.7rem; }
+    .bench-bar-item { display:flex; align-items:center; gap:.5rem; margin-bottom:.4rem; }
+    .bench-bar-name { font-size:.62rem; color:rgba(255,255,255,.5); width:90px; flex-shrink:0; }
+    .bench-track { flex:1; height:5px; background:rgba(255,255,255,.07); border-radius:3px; overflow:hidden; }
+    .bench-fill { height:100%; border-radius:3px; }
+    .bench-pct { font-size:.62rem; color:rgba(255,255,255,.45); width:28px; text-align:right; }
+
+    /* =========================================
+       TESTIMONIALS
+    ========================================= */
+    .testi-section { background: var(--light); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+    @media(max-width:900px){ .testi-grid { grid-template-columns:1fr; } }
+    .testi-card {
+      background:white; border-radius:18px; padding:2rem;
+      border:1px solid var(--border);
+      box-shadow:0 4px 20px rgba(15,31,61,.06);
       transition: transform .2s, box-shadow .2s;
     }
-    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15,31,61,.1); }
-    .feature-icon {
-      width: 48px; height: 48px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem; margin-bottom: 1rem;
+    .testi-card:hover { transform:translateY(-4px); box-shadow:0 12px 36px rgba(15,31,61,.1); }
+    .stars { color:#f59e0b; font-size:.9rem; letter-spacing:.05em; margin-bottom:1rem; }
+    .testi-text { font-size:.9rem; color:var(--gray2); line-height:1.7; margin-bottom:1.5rem; font-style:italic; }
+    .testi-author { display:flex; align-items:center; gap:.75rem; }
+    .testi-avatar {
+      width:40px; height:40px; border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:.85rem; color:white; flex-shrink:0;
     }
-    .feature-card h3 { font-size: 1.05rem; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
-    .feature-card p { font-size: .9rem; color: var(--gray); line-height: 1.6; }
+    .testi-name { font-weight:700; font-size:.875rem; color:var(--navy2); }
+    .testi-role { font-size:.78rem; color:var(--gray); }
 
-    /* HOW IT WORKS */
-    .steps { display: flex; flex-direction: column; gap: 2rem; max-width: 680px; }
-    .step { display: flex; gap: 1.5rem; align-items: flex-start; }
-    .step-num {
-      flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
-      background: var(--accent); color: var(--white);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1rem;
+    /* =========================================
+       ABOUT / DARK
+    ========================================= */
+    .about-section { background: var(--navy); position:relative; overflow:hidden; }
+    .about-section::before {
+      content:'';
+      position:absolute; inset:0;
+      background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(37,99,235,.12) 0%, transparent 60%);
     }
-    .step-content h3 { font-weight: 700; color: var(--navy); margin-bottom: .35rem; }
-    .step-content p { font-size: .95rem; color: var(--gray); }
-
-    /* ABOUT */
-    .about-bg { background: var(--navy); }
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
-    .about-text .section-title { color: var(--white); }
-    .about-text .section-label { color: #93c5fd; }
-    .about-text p { color: rgba(255,255,255,.7); margin-bottom: 1rem; font-size: .95rem; }
-    .about-text a { color: #60a5fa; }
-    .about-cards { display: flex; flex-direction: column; gap: 1rem; }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center; position:relative; z-index:1; }
+    @media(max-width:800px){ .about-grid { grid-template-columns:1fr; gap:3rem; } }
+    .about-text p { color:rgba(255,255,255,.65); margin-bottom:1rem; font-size:.95rem; line-height:1.75; }
+    .about-text a { color:#60a5fa; }
+    .about-cards { display:flex; flex-direction:column; gap:.85rem; }
     .about-card {
-      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
-      border-radius: 12px; padding: 1.25rem 1.5rem;
+      background: var(--glass); border: 1px solid var(--glass-b);
+      border-radius: 14px; padding: 1.1rem 1.4rem;
       display: flex; align-items: center; gap: 1rem;
+      backdrop-filter: blur(8px);
+      transition: background .2s, border-color .2s;
     }
-    .about-card-icon { font-size: 1.5rem; }
-    .about-card h4 { color: var(--white); font-weight: 600; font-size: .95rem; }
-    .about-card p { color: rgba(255,255,255,.55); font-size: .85rem; }
+    .about-card:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); }
+    .about-card-icon { font-size:1.4rem; }
+    .about-card h4 { color:var(--white); font-weight:700; font-size:.9rem; margin-bottom:.15rem; }
+    .about-card p { color:rgba(255,255,255,.5); font-size:.8rem; }
 
-    /* PRICING */
-    .pricing-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem; max-width: 800px; margin: 0 auto;
+    /* =========================================
+       PRICING
+    ========================================= */
+    .pricing-wrap { display:grid; grid-template-columns:repeat(2,1fr); gap:1.75rem; max-width:760px; margin:0 auto; }
+    @media(max-width:640px){ .pricing-wrap { grid-template-columns:1fr; } }
+    .price-card {
+      border-radius:22px; padding:2.25rem;
+      border:1.5px solid var(--border);
+      position:relative; transition: transform .25s, box-shadow .25s;
     }
-    .pricing-card {
-      border-radius: 20px; padding: 2rem;
-      border: 2px solid var(--border); position: relative;
-      transition: transform .2s;
+    .price-card:hover { transform:translateY(-6px); box-shadow:0 24px 56px rgba(15,31,61,.12); }
+    .price-card.feat {
+      background:var(--navy2);
+      border-color: rgba(59,130,246,.5);
+      box-shadow: 0 0 0 1px rgba(59,130,246,.15), 0 20px 50px rgba(8,15,30,.4);
     }
-    .pricing-card:hover { transform: translateY(-4px); }
-    .pricing-card.featured {
-      background: var(--navy); border-color: var(--accent);
+    .price-pill {
+      position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+      background:linear-gradient(135deg, var(--accent), var(--teal));
+      color:white; font-size:.7rem; font-weight:800; padding:.3rem 1.1rem; border-radius:100px;
+      letter-spacing:.07em; text-transform:uppercase; white-space:nowrap;
+      box-shadow:0 4px 12px rgba(37,99,235,.4);
     }
-    .pricing-badge {
-      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      background: var(--accent); color: white;
-      font-size: .75rem; font-weight: 700; padding: .25rem .9rem; border-radius: 20px;
-      letter-spacing: .05em; text-transform: uppercase;
+    .price-tier { font-size:.78rem; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:.08em; }
+    .price-feat .price-tier { color: #93c5fd; }
+    .price-amt { font-size:2.8rem; font-weight:900; color:var(--navy2); letter-spacing:-.04em; margin:.5rem 0; }
+    .price-feat .price-amt { color:var(--white); }
+    .price-amt small { font-size:1rem; font-weight:400; color:var(--gray); }
+    .price-feat .price-amt small { color:rgba(255,255,255,.45); }
+    .price-desc { font-size:.875rem; color:var(--gray2); margin-bottom:1.75rem; }
+    .price-feat .price-desc { color:rgba(255,255,255,.55); }
+    .price-list { list-style:none; display:flex; flex-direction:column; gap:.6rem; margin-bottom:2rem; }
+    .price-list li { display:flex; align-items:flex-start; gap:.6rem; font-size:.875rem; color:var(--text); line-height:1.5; }
+    .price-feat .price-list li { color:rgba(255,255,255,.8); }
+    .price-list li::before {
+      content:''; flex-shrink:0; margin-top:.35rem;
+      width:14px; height:14px; border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      display:flex; align-items:center; justify-content:center;
     }
-    .pricing-plan { font-size: .85rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; }
-    .pricing-card.featured .pricing-plan { color: #93c5fd; }
-    .pricing-price { font-size: 2.5rem; font-weight: 800; color: var(--navy); margin: .5rem 0; }
-    .pricing-card.featured .pricing-price { color: var(--white); }
-    .pricing-price span { font-size: 1rem; font-weight: 400; color: var(--gray); }
-    .pricing-card.featured .pricing-price span { color: rgba(255,255,255,.55); }
-    .pricing-desc { font-size: .9rem; color: var(--gray); margin-bottom: 1.5rem; }
-    .pricing-card.featured .pricing-desc { color: rgba(255,255,255,.65); }
-    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: .6rem; margin-bottom: 2rem; }
-    .pricing-features li { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: var(--text); }
-    .pricing-card.featured .pricing-features li { color: rgba(255,255,255,.8); }
-    .pricing-features li::before { content: 'v'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
-    .pricing-card.featured .pricing-features li::before { color: #60a5fa; }
+    /* checkmark via clip path trick */
+    .price-list li::before {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+    .price-feat .price-list li::before { background: linear-gradient(135deg, #60a5fa, #38bdf8); }
 
-    /* CTA BANNER */
-    .cta-banner {
-      background: linear-gradient(135deg, var(--accent) 0%, #1d4ed8 100%);
-      border-radius: 24px; padding: 3.5rem; text-align: center;
+    /* =========================================
+       CTA FINAL
+    ========================================= */
+    .cta-wrap {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      border-radius: 28px; padding: 5rem 3rem;
+      text-align: center; position: relative; overflow: hidden;
+      box-shadow: 0 40px 80px rgba(8,15,30,.3);
     }
-    .cta-banner h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; color: var(--white); margin-bottom: 1rem; }
-    .cta-banner p { color: rgba(255,255,255,.8); margin-bottom: 2rem; font-size: 1.05rem; }
-    .btn-white { background: var(--white); color: var(--accent); font-weight: 700; }
-    .btn-white:hover { background: #f0f4ff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+    .cta-wrap::before {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 60% 80% at 20% 50%, rgba(37,99,235,.25) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 70% at 80% 50%, rgba(14,165,233,.2) 0%, transparent 60%);
+    }
+    .cta-wrap > * { position:relative; z-index:1; }
+    .cta-wrap h2 { font-size:clamp(1.6rem,3.5vw,2.6rem); font-weight:900; color:white; margin-bottom:1rem; letter-spacing:-.025em; line-height:1.2; }
+    .cta-wrap p { color:rgba(255,255,255,.7); margin-bottom:2.5rem; font-size:1.05rem; }
+    .cta-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .btn-white { background:white; color:var(--accent); font-weight:800; }
+    .btn-white:hover { background:#f0f4ff; transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.2); }
+    .cta-note { margin-top:1.75rem; font-size:.82rem; color:rgba(255,255,255,.45); }
 
-    /* FOOTER */
+    /* =========================================
+       FOOTER
+    ========================================= */
     footer {
-      background: var(--navy); color: rgba(255,255,255,.5);
-      padding: 2.5rem 2rem; text-align: center; font-size: .875rem;
+      background: var(--navy);
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 3.5rem 2rem 2rem;
     }
-    footer a { color: #60a5fa; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; }
+    .footer-top {
+      display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:3rem;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      margin-bottom: 2rem;
+    }
+    @media(max-width:800px){ .footer-top { grid-template-columns:1fr 1fr; } }
+    @media(max-width:500px){ .footer-top { grid-template-columns:1fr; } }
+    .footer-brand p { color:rgba(255,255,255,.45); font-size:.85rem; margin-top:.75rem; line-height:1.7; max-width:260px; }
+    .footer-col h4 { color:rgba(255,255,255,.75); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:1rem; }
+    .footer-col a { display:block; color:rgba(255,255,255,.45); font-size:.85rem; text-decoration:none; margin-bottom:.5rem; transition:color .2s; }
+    .footer-col a:hover { color:rgba(255,255,255,.85); }
+    .footer-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+    .footer-copy { color:rgba(255,255,255,.3); font-size:.8rem; }
+    .footer-copy a { color:rgba(255,255,255,.45); text-decoration:none; }
+    .footer-copy a:hover { color:rgba(255,255,255,.75); }
 
-    /* RESPONSIVE */
-    @media (max-width: 768px) {
-      .nav-links { display: none; }
-      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
-      .hero-stats { gap: 1.5rem; }
-      section { padding: 3.5rem 1.25rem; }
-      .how-grid { grid-template-columns: 1fr !important; }
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+    @media(max-width:768px){
+      .nav-links > a { display:none; }
+      .nav-links .btn:first-of-type { display:none; }
+      section { padding: 4rem 1.25rem; }
+      .stats-strip { gap:0; }
+      .stat-item { padding: 0 1.25rem; }
     }
   </style>
 </head>
 <body>
 
-<!-- NAV -->
-<nav>
-  <a href="#" class="nav-logo">
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="landing.html" class="nav-logo">
     <div class="nav-logo-icon">&#x1F4CA;</div>
     Analiza Financiara Pro
   </a>
@@ -253,86 +539,188 @@
     <a href="#cum-functioneaza">Cum functioneaza</a>
     <a href="#despre">Despre</a>
     <a href="#preturi">Preturi</a>
-    <a href="index.html" class="btn btn-outline">Intra in aplicatie</a>
+    <a href="index.html" class="btn btn-ghost">Intra in aplicatie</a>
     <a href="#inregistrare" class="btn btn-primary">Inregistreaza-te</a>
   </div>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
-  <div>
-    <div class="hero-badge">Conceput pentru piata din Romania</div>
-    <h1>Analiza economico-financiara<br /><span>profesionala</span>, in cateva secunde</h1>
-    <p>
-      Pornind de la datele publice de pe MFinante, obtii instantaneu un bilant functional complet,
-      18 indicatori financiari, flux de numerar si benchmarking pe sectorul tau CAEN.
-    </p>
-    <div class="hero-cta">
-      <a href="#inregistrare" class="btn btn-primary btn-lg">Incepe gratuit</a>
-      <a href="index.html" class="btn btn-outline btn-lg">Demonstratie live &rarr;</a>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span></span>
+      Conceput pentru piata din Romania
     </div>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div class="hero-stat-num">18</div>
-        <div class="hero-stat-label">Indicatori financiari</div>
+
+    <h1>
+      Analiza financiara<br />
+      <span class="grad">profesionala</span>,<br />
+      in cateva secunde
+    </h1>
+
+    <p class="hero-sub">
+      Pornind de la datele publice de pe MFinante, obtii instantaneu un bilant
+      functional complet, 18 indicatori financiari, flux de numerar si
+      benchmarking pe sectorul tau CAEN.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#inregistrare" class="btn btn-primary btn-xl">Incepe gratuit &rarr;</a>
+      <a href="index.html" class="btn btn-ghost btn-xl">Demonstratie live</a>
+    </div>
+
+    <!-- Mini dashboard preview -->
+    <div class="hero-dashboard">
+      <div class="dash-topbar">
+        <div class="dash-dot" style="background:#ff5f56"></div>
+        <div class="dash-dot" style="background:#ffbd2e"></div>
+        <div class="dash-dot" style="background:#27c93f"></div>
+        <div class="dash-title">Analiza Financiara Pro &mdash; Raport 2023/2024</div>
+        <div class="dash-tabs">
+          <div class="dash-tab active">Bilant</div>
+          <div class="dash-tab">Indicatori</div>
+          <div class="dash-tab">Benchmark</div>
+        </div>
       </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">96</div>
-        <div class="hero-stat-label">Sectoare CAEN acoperite</div>
+      <div class="dash-grid">
+        <div class="dash-kpi">
+          <div class="dash-kpi-label">Lichiditate curenta</div>
+          <div class="dash-kpi-val ok">1.84</div>
+          <div class="dash-kpi-sub ok">&#x2713; Optim 1.5&ndash;2.0</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-label">Solvabilitate</div>
+          <div class="dash-kpi-val inf">68.3%</div>
+          <div class="dash-kpi-sub inf">&#x2191; +4.1pp YoY</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-label">Rata profitabilitate</div>
+          <div class="dash-kpi-val ok">12.4%</div>
+          <div class="dash-kpi-sub ok">&#x2713; Peste medie</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dash-kpi-label">vs. sector CAEN</div>
+          <div class="dash-kpi-val warn">+18%</div>
+          <div class="dash-kpi-sub warn">&#x25B2; Pozitie buna</div>
+        </div>
       </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">100%</div>
-        <div class="hero-stat-label">Date din surse oficiale</div>
+      <div class="dash-bar-row" style="margin-top:.6rem; padding:.8rem; background:rgba(255,255,255,.04); border-radius:10px; border:1px solid rgba(255,255,255,.06);">
+        <div style="font-size:.6rem; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:.06em; margin-bottom:.5rem;">Viteze de rotatie (zile)</div>
+        <div class="dash-bar-item">
+          <div class="dash-bar-label">Creante clienti</div>
+          <div class="dash-bar-track"><div class="dash-bar-fill" style="width:35%; background:linear-gradient(90deg,#3b82f6,#38bdf8)"></div></div>
+          <div class="dash-bar-val">42z</div>
+        </div>
+        <div class="dash-bar-item">
+          <div class="dash-bar-label">Stocuri</div>
+          <div class="dash-bar-track"><div class="dash-bar-fill" style="width:55%; background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+          <div class="dash-bar-val">67z</div>
+        </div>
+        <div class="dash-bar-item">
+          <div class="dash-bar-label">Furnizori</div>
+          <div class="dash-bar-track"><div class="dash-bar-fill" style="width:28%; background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+          <div class="dash-bar-val">33z</div>
+        </div>
       </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">0</div>
-        <div class="hero-stat-label">Instalare necesara</div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-item">
+        <div class="stat-num" data-target="18">0</div>
+        <div class="stat-label">Indicatori financiari</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-target="96">0</div>
+        <div class="stat-label">Sectoare CAEN</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Date oficiale MFinante</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Instalare necesara</div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-label">Bazat pe date de la</div>
+    <div class="trust-items">
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        mfinante.gov.ro
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        ONRC / INS
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        CAEN Rev. 2
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Cabinet Olar
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- FEATURES -->
-<section class="features-bg" id="functionalitati">
+<section class="features-section" id="functionalitati">
   <div class="container">
-    <div class="section-header center">
-      <div class="section-label">Functionalitati</div>
-      <h2 class="section-title">Tot ce ai nevoie pentru analiza financiara</h2>
-      <p class="section-sub">
-        Un instrument complet, conceput de profesionisti contabili, care acopera toate dimensiunile
-        analizei situatiei financiare a unei societati.
+    <div class="s-header center fade-up">
+      <div class="chip">Functionalitati</div>
+      <h2 class="s-title">Tot ce ai nevoie pentru <span class="grad">analiza completa</span></h2>
+      <p class="s-sub">
+        Un instrument complet, conceput de profesionisti contabili, care acopera toate
+        dimensiunile analizei situatiei financiare a oricarei societati.
       </p>
     </div>
     <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon" style="background:#eff6ff;">&#x2696;&#xFE0F;</div>
+      <div class="feat-card fade-up">
+        <div class="feat-num">01</div>
+        <div class="feat-icon-wrap" style="background:#eff6ff;">&#x2696;&#xFE0F;</div>
         <h3>Bilant Functional</h3>
-        <p>Restructurarea automata a bilantului contabil in format functional, cu verificarea echilibrului Activ = Pasiv si calculul fondului de rulment.</p>
+        <p>Restructurarea automata a bilantului contabil in format functional, cu verificarea echilibrului Activ = Pasiv si calculul fondului de rulment net.</p>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon" style="background:#f0fdf4;">&#x1F4C8;</div>
+      <div class="feat-card fade-up">
+        <div class="feat-num">02</div>
+        <div class="feat-icon-wrap" style="background:#f0fdf4;">&#x1F4C8;</div>
         <h3>18 Indicatori Financiari</h3>
         <p>Lichiditate, viteze de rotatie, structura financiara, profitabilitate si solvabilitate — fiecare raportat la valoarea optima din literatura de specialitate.</p>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon" style="background:#fefce8;">&#x1F4B0;</div>
+      <div class="feat-card fade-up">
+        <div class="feat-num">03</div>
+        <div class="feat-icon-wrap" style="background:#fefce8;">&#x1F4B0;</div>
         <h3>Flux de Numerar</h3>
         <p>Situatia fluxurilor de trezorerie prin metoda indirecta, care arata cum componentele bilantiere influenteaza circuitul economic al disponibilitatilor banesti.</p>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon" style="background:#fdf4ff;">&#x1F52C;</div>
+      <div class="feat-card fade-up">
+        <div class="feat-num">04</div>
+        <div class="feat-icon-wrap" style="background:#fdf4ff;">&#x1F52C;</div>
         <h3>Analiza Statistica</h3>
         <p>Modelare statistica prin metoda substitutiei in lant — identifici influenta relativa a fiecarei componente asupra indicatorilor economici.</p>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon" style="background:#fff7ed;">&#x1F4DA;</div>
+      <div class="feat-card fade-up">
+        <div class="feat-num">05</div>
+        <div class="feat-icon-wrap" style="background:#fff7ed;">&#x1F4DA;</div>
         <h3>Dictionar Financiar</h3>
         <p>Pagina de definitii si initiere in domeniul financiar-contabil, pentru o intelegere completa a modului de calcul si interpretare a indicatorilor.</p>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon" style="background:#f0fdf4;">&#x1F3AF;</div>
+      <div class="feat-card fade-up">
+        <div class="feat-num">06</div>
+        <div class="feat-icon-wrap" style="background:#ecfdf5;">&#x1F3AF;</div>
         <h3>Benchmarking Sectorial</h3>
-        <p>Comparare automata cu media pe sector (cod CAEN) si media nationala, cu grafice radar si bare pentru o pozitionare vizuala clara fata de concurenta.</p>
+        <p>Comparare automata cu media pe sector (cod CAEN) si media nationala, cu grafice radar si bare pentru pozitionare vizuala clara fata de concurenta.</p>
       </div>
     </div>
   </div>
@@ -341,61 +729,126 @@
 <!-- HOW IT WORKS -->
 <section id="cum-functioneaza">
   <div class="container">
-    <div class="how-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items:center;">
+    <div class="how-wrap">
       <div>
-        <div class="section-label">Cum functioneaza</div>
-        <h2 class="section-title">3 pasi simpli catre analiza completa</h2>
-        <p class="section-sub" style="margin-bottom: 2.5rem;">
+        <div class="chip fade-up">Cum functioneaza</div>
+        <h2 class="s-title fade-up">3 pasi simpli catre <span class="grad">analiza completa</span></h2>
+        <p class="s-sub fade-up" style="margin-bottom:2.75rem;">
           Datele financiare ale oricarei societati sunt publice pe mfinante.gov.ro.
-          Copiezi cifrele, obtii analiza in cateva secunde.
+          Copiezi cifrele, obtii analiza completa in cateva secunde.
         </p>
-        <div class="steps">
-          <div class="step">
-            <div class="step-num">1</div>
-            <div class="step-content">
+        <div class="timeline">
+          <div class="tl-item fade-up">
+            <div class="tl-left"><div class="tl-num">1</div></div>
+            <div class="tl-body">
               <h3>Introduci datele din bilant</h3>
-              <p>Completezi indicatorii din bilantul contabil (disponibili public pe mfinante.gov.ro cu codul fiscal al oricarei firme) pentru cei doi ani de analiza.</p>
+              <p>Completezi indicatorii din bilantul contabil — disponibili public pe mfinante.gov.ro cu codul fiscal al oricarei firme — pentru cei doi ani de analiza.</p>
             </div>
           </div>
-          <div class="step">
-            <div class="step-num">2</div>
-            <div class="step-content">
+          <div class="tl-item fade-up">
+            <div class="tl-left"><div class="tl-num">2</div></div>
+            <div class="tl-body">
               <h3>Apesi "Calculeaza Analiza"</h3>
-              <p>Softul genereaza automat toate calculele — bilant functional, 18 indicatori, flux de numerar, statistica si benchmarking CAEN.</p>
+              <p>Softul genereaza automat toate calculele: bilant functional, 18 indicatori, flux de numerar, statistica si benchmarking CAEN.</p>
             </div>
           </div>
-          <div class="step">
-            <div class="step-num">3</div>
-            <div class="step-content">
+          <div class="tl-item fade-up">
+            <div class="tl-left"><div class="tl-num">3</div></div>
+            <div class="tl-body" style="padding-bottom:0;">
               <h3>Exporti raportul complet</h3>
               <p>Descarci un raport HTML complet cu toate sectiunile si graficele, gata de prezentat clientului sau arhivat.</p>
             </div>
           </div>
         </div>
       </div>
-      <div style="background: var(--light); border-radius: 20px; padding: 2rem; border: 1px solid var(--border);">
-        <div style="background: var(--navy); border-radius: 12px; padding: 1.5rem; color: white; margin-bottom: 1rem;">
-          <div style="font-size:.75rem; color: rgba(255,255,255,.5); margin-bottom:.5rem;">REZULTAT INSTANTANEU</div>
-          <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Lichiditate curenta</div>
-          <div style="font-size: 2.5rem; font-weight: 800; color: #60a5fa;">1.84</div>
-          <div style="font-size: .8rem; color: rgba(255,255,255,.5); margin-top: .3rem;">Valoare optima: 1.5 &mdash; 2.0 &check;</div>
+      <div class="app-preview fade-up">
+        <div class="app-header">
+          <span class="app-title-text">&#x1F4CA; Raport Analiza &mdash; SC Exemplu SRL</span>
+          <span class="app-badge">&#x2714; Generat</span>
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: .75rem;">
-          <div style="background:white; border-radius:10px; padding:1rem; border:1px solid var(--border);">
-            <div style="font-size:.75rem; color:var(--gray);">Rotatie creante</div>
-            <div style="font-size:1.3rem; font-weight:700; color:var(--navy);">42 zile</div>
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="label">Lichiditate curenta</div>
+            <div class="val ok">1.84</div>
+            <div class="hint ok">&#x2713; Optim 1.5 &ndash; 2.0</div>
           </div>
-          <div style="background:white; border-radius:10px; padding:1rem; border:1px solid var(--border);">
-            <div style="font-size:.75rem; color:var(--gray);">Rata solvabilitate</div>
-            <div style="font-size:1.3rem; font-weight:700; color:var(--navy);">68.3%</div>
+          <div class="kpi-box">
+            <div class="label">Solvabilitate patrimoniala</div>
+            <div class="val inf">68.3%</div>
+            <div class="hint inf">&#x2191; Trend pozitiv</div>
           </div>
-          <div style="background:white; border-radius:10px; padding:1rem; border:1px solid var(--border);">
-            <div style="font-size:.75rem; color:var(--gray);">Rata profitabilitate</div>
-            <div style="font-size:1.3rem; font-weight:700; color:#16a34a;">12.4%</div>
+          <div class="kpi-box">
+            <div class="label">Rata profitabilitatii</div>
+            <div class="val ok">12.4%</div>
+            <div class="hint ok">&#x2713; Peste medie sector</div>
           </div>
-          <div style="background:white; border-radius:10px; padding:1rem; border:1px solid var(--border);">
-            <div style="font-size:.75rem; color:var(--gray);">vs. sector CAEN</div>
-            <div style="font-size:1.3rem; font-weight:700; color:var(--accent);">+18%</div>
+          <div class="kpi-box">
+            <div class="label">Rotatie stocuri</div>
+            <div class="val warn">67 zile</div>
+            <div class="hint warn">&#x25BC; Atentie necesar</div>
+          </div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-title">Benchmarking CAEN 47 &mdash; Comert cu amanuntul</div>
+          <div class="bench-bar-item">
+            <div class="bench-bar-name">Firma ta</div>
+            <div class="bench-track"><div class="bench-fill" style="width:72%; background:linear-gradient(90deg,#3b82f6,#38bdf8)"></div></div>
+            <div class="bench-pct">72%</div>
+          </div>
+          <div class="bench-bar-item">
+            <div class="bench-bar-name">Media sector</div>
+            <div class="bench-track"><div class="bench-fill" style="width:54%; background:rgba(255,255,255,.25)"></div></div>
+            <div class="bench-pct">54%</div>
+          </div>
+          <div class="bench-bar-item">
+            <div class="bench-bar-name">Media nationala</div>
+            <div class="bench-track"><div class="bench-fill" style="width:48%; background:rgba(255,255,255,.15)"></div></div>
+            <div class="bench-pct">48%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi-section" id="testimoniale">
+  <div class="container">
+    <div class="s-header center fade-up">
+      <div class="chip">Testimoniale</div>
+      <h2 class="s-title">Ce spun <span class="grad">utilizatorii nostri</span></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card fade-up">
+        <div class="stars">&#x2605;&#x2605;&#x2605;&#x2605;&#x2605;</div>
+        <p class="testi-text">"Am redus timpul de analiza al bilantului unui client de la 3 ore la 15 minute. Softul calculeaza automat tot ce faceam manual in Excel."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">IM</div>
+          <div>
+            <div class="testi-name">Ionescu Maria</div>
+            <div class="testi-role">Expert contabil, Bucuresti</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card fade-up">
+        <div class="stars">&#x2605;&#x2605;&#x2605;&#x2605;&#x2605;</div>
+        <p class="testi-text">"Benchmarking-ul CAEN este exceptional. Pentru prima data pot sa arat clientilor exact unde se situeaza fata de concurenta din sector."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa);">PC</div>
+          <div>
+            <div class="testi-name">Popescu Catalin</div>
+            <div class="testi-role">Director financiar, Cluj-Napoca</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card fade-up">
+        <div class="stars">&#x2605;&#x2605;&#x2605;&#x2605;&#x2605;</div>
+        <p class="testi-text">"Raportul exportat este exact ce ai nevoie pentru o prezentare profesionala. Clientii mei sunt impresionati de calitatea analizei."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#10b981,#34d399);">DA</div>
+          <div>
+            <div class="testi-name">Dumitrescu Andrei</div>
+            <div class="testi-role">Consultant financiar, Timisoara</div>
           </div>
         </div>
       </div>
@@ -404,54 +857,55 @@
 </section>
 
 <!-- ABOUT -->
-<section class="about-bg" id="despre">
+<section class="about-section" id="despre">
   <div class="container">
     <div class="about-grid">
       <div class="about-text">
-        <div class="section-label">Despre proiect</div>
-        <h2 class="section-title">Conceput de profesionisti, pentru profesionisti</h2>
-        <p>
-          Softul a fost conceput si proiectat de o echipa de profesionisti contabili si informaticieni,
-          cu scopul de a democratiza accesul la analiza economico-financiara de calitate.
+        <div class="chip light fade-up">Despre proiect</div>
+        <h2 class="s-title light fade-up">Conceput de <span class="grad">profesionisti</span>,<br />pentru profesionisti</h2>
+        <p class="fade-up">
+          Softul a fost conceput si proiectat de o echipa de profesionisti contabili si
+          informaticieni, cu scopul de a democratiza accesul la analiza economico-financiara
+          de calitate pentru orice agent economic din Romania.
         </p>
-        <p>
-          Analiza trebuie facuta cu consecventa pentru a urmari evolutia indicatorilor si statistica
-          relativa a componentei indicatorilor — atat pentru propria firma, cat si pentru clienti,
-          furnizori si concurenti.
+        <p class="fade-up">
+          Analiza trebuie facuta cu consecventa pentru a urmari evolutia indicatorilor — atat
+          pentru propria firma, cat si pentru clienti, furnizori si concurenti, astfel incat sa
+          poti lua decizii economice sustenabile.
         </p>
-        <p>
-          Pentru o analiza interna mai aprofundata, care include balanta de verificare si alte documente,
-          echipa economico-financiara este disponibila la
+        <p class="fade-up">
+          Pentru o analiza interna mai aprofundata, care include balanta de verificare si alte
+          documente, echipa economico-financiara este disponibila la
           <a href="https://www.cabinetolar.ro" target="_blank" rel="noopener">cabinetolar.ro</a>.
         </p>
       </div>
       <div class="about-cards">
-        <div class="about-card">
+        <div class="about-card fade-up">
           <div class="about-card-icon">&#x1F3DB;&#xFE0F;</div>
           <div>
             <h4>Date din surse oficiale</h4>
             <p>Toate datele sunt publice pe mfinante.gov.ro — transparenta totala.</p>
           </div>
         </div>
-        <div class="about-card">
+        <div class="about-card fade-up">
           <div class="about-card-icon">&#x1F512;</div>
           <div>
             <h4>Confidentialitate garantata</h4>
             <p>Datele introduse nu sunt stocate pe niciun server extern.</p>
           </div>
         </div>
-        <div class="about-card">
+        <div class="about-card fade-up">
           <div class="about-card-icon">&#x1F4CA;</div>
           <div>
             <h4>Standard academic</h4>
             <p>Formule si metodologii conform literaturii de specialitate din Romania.</p>
           </div>
         </div>
-        <div class="about-card">
+        <div class="about-card fade-up">
           <div class="about-card-icon">&#x1F91D;</div>
           <div>
-            <h4>Cabinet Olar</h4>
-            <p>Sprijin profesional din partea echipei de la cabinetolar.ro.</p>
+            <h4>Cabinet Olar &mdash; partener oficial</h4>
+            <p>Sprijin si consultanta profesionala din partea echipei de la cabinetolar.ro.</p>
           </div>
         </div>
       </div>
@@ -462,55 +916,58 @@
 <!-- PRICING -->
 <section id="preturi">
   <div class="container">
-    <div class="section-header center">
-      <div class="section-label">Preturi</div>
-      <h2 class="section-title">Simplu si transparent</h2>
-      <p class="section-sub">Alege planul potrivit pentru nevoile tale.</p>
+    <div class="s-header center fade-up">
+      <div class="chip">Preturi</div>
+      <h2 class="s-title">Simplu si <span class="grad">transparent</span></h2>
+      <p class="s-sub">Alege planul potrivit. Fara costuri ascunse.</p>
     </div>
-    <div class="pricing-grid">
-      <div class="pricing-card">
-        <div class="pricing-plan">Lunar</div>
-        <div class="pricing-price">-- RON<span>/luna</span></div>
-        <div class="pricing-desc">Acces complet, fara contract pe termen lung.</div>
-        <ul class="pricing-features">
+    <div class="pricing-wrap">
+      <div class="price-card fade-up">
+        <div class="price-tier">Lunar</div>
+        <div class="price-amt">-- RON<small>/luna</small></div>
+        <div class="price-desc">Acces complet, fara contract pe termen lung.</div>
+        <ul class="price-list">
           <li>Analize nelimitate</li>
-          <li>Export rapoarte HTML</li>
-          <li>Benchmarking CAEN complet</li>
-          <li>Salvare date locale</li>
+          <li>Export rapoarte HTML complete</li>
+          <li>Benchmarking CAEN (96 sectoare)</li>
+          <li>Salvare date in browser</li>
+          <li>Actualizari incluse</li>
         </ul>
-        <a href="#inregistrare" class="btn btn-primary" style="width:100%;justify-content:center;">Incepe acum</a>
+        <a href="#inregistrare" class="btn btn-primary" style="width:100%;">Incepe acum</a>
       </div>
-      <div class="pricing-card featured">
-        <div class="pricing-badge">Recomandat</div>
-        <div class="pricing-plan">Anual</div>
-        <div class="pricing-price">-- RON<span>/an</span></div>
-        <div class="pricing-desc">Economisesti fata de plata lunara.</div>
-        <ul class="pricing-features">
+      <div class="price-card feat price-feat fade-up">
+        <div class="price-pill">Recomandat</div>
+        <div class="price-tier">Anual</div>
+        <div class="price-amt">-- RON<small>/an</small></div>
+        <div class="price-desc">Economisesti fata de plata lunara.</div>
+        <ul class="price-list">
           <li>Tot din planul lunar</li>
           <li>Acces prioritar la functii noi</li>
           <li>Suport tehnic dedicat</li>
           <li>Consultanta Cabinet Olar</li>
+          <li>Export PDF (in curand)</li>
         </ul>
-        <a href="#inregistrare" class="btn" style="width:100%;justify-content:center;background:white;color:var(--accent);font-weight:700;">Alege anual</a>
+        <a href="#inregistrare" class="btn btn-white" style="width:100%;">Alege anual</a>
       </div>
     </div>
-    <p style="text-align:center; color:var(--gray); font-size:.9rem; margin-top:2rem;">
+    <p style="text-align:center; color:var(--gray); font-size:.85rem; margin-top:2rem;">
       Preturile vor fi anuntate la lansare. Inregistreaza-te acum pentru acces early-bird.
     </p>
   </div>
 </section>
 
-<!-- CTA -->
-<section id="inregistrare">
+<!-- CTA FINAL -->
+<section id="inregistrare" style="padding:5rem 2rem;">
   <div class="container">
-    <div class="cta-banner">
-      <h2>Pregatit sa analizezi situatia financiara<br />a oricarei firme din Romania?</h2>
-      <p>Inregistreaza-te si obtine acces imediat la demonstratia completa.</p>
-      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-        <a href="index.html" class="btn btn-white btn-lg">Demonstratie live &rarr;</a>
+    <div class="cta-wrap fade-up">
+      <h2>Pregatit sa analizezi situatia<br />financiara a oricarei firme?</h2>
+      <p>Inregistreaza-te si obtine acces imediat la demonstratia completa &mdash; gratuit.</p>
+      <div class="cta-btns">
+        <a href="index.html" class="btn btn-white btn-xl">Demonstratie live &rarr;</a>
+        <a href="#" class="btn btn-ghost btn-xl">Inregistrare early-bird</a>
       </div>
-      <p style="margin-top:1.5rem; font-size:.85rem; opacity:.7;">
-        Niciun card necesar pentru demonstratie &nbsp;&middot;&nbsp; Date complet confidentiale
+      <p class="cta-note">
+        Niciun card necesar &nbsp;&middot;&nbsp; Date complet confidentiale &nbsp;&middot;&nbsp; Anulezi oricand
       </p>
     </div>
   </div>
@@ -518,13 +975,87 @@
 
 <!-- FOOTER -->
 <footer>
-  <p>
-    &copy; 2025 Analiza Financiara Pro &nbsp;&middot;&nbsp;
-    Conceput in parteneriat cu <a href="https://www.cabinetolar.ro" target="_blank" rel="noopener">Cabinet Olar</a>
-    &nbsp;&middot;&nbsp;
-    <a href="index.html">Acceseaza aplicatia</a>
-  </p>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="landing.html" class="nav-logo" style="margin-bottom:.75rem; display:inline-flex;">
+          <div class="nav-logo-icon">&#x1F4CA;</div>
+          Analiza Financiara Pro
+        </a>
+        <p>Software profesional de analiza economico-financiara pentru agenti economici din Romania. Conceput in parteneriat cu Cabinet Olar.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produs</h4>
+        <a href="#functionalitati">Functionalitati</a>
+        <a href="#preturi">Preturi</a>
+        <a href="index.html">Demonstratie</a>
+        <a href="#inregistrare">Inregistrare</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resurse</h4>
+        <a href="#cum-functioneaza">Cum functioneaza</a>
+        <a href="#testimoniale">Testimoniale</a>
+        <a href="#despre">Despre noi</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="https://www.cabinetolar.ro" target="_blank" rel="noopener">cabinetolar.ro</a>
+        <a href="#inregistrare">Support</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">
+        &copy; 2025 Analiza Financiara Pro &mdash; Conceput in parteneriat cu
+        <a href="https://www.cabinetolar.ro" target="_blank" rel="noopener">Cabinet Olar</a>
+      </p>
+      <p class="footer-copy">
+        <a href="#">Termeni si conditii</a> &nbsp;&middot;&nbsp; <a href="#">Confidentialitate</a>
+      </p>
+    </div>
+  </div>
 </footer>
+
+<script>
+  // Navbar scroll
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  // Scroll fade-in
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  fadeEls.forEach((el, i) => {
+    el.style.transitionDelay = (i % 4) * 0.08 + 's';
+    io.observe(el);
+  });
+
+  // Counter animation
+  const counters = document.querySelectorAll('.stat-num[data-target]');
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = +e.target.dataset.target;
+        let cur = 0;
+        const step = Math.ceil(target / 30);
+        const t = setInterval(() => {
+          cur = Math.min(cur + step, target);
+          e.target.textContent = cur;
+          if (cur >= target) clearInterval(t);
+        }, 40);
+        cio.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cio.observe(c));
+</script>
 
 </body>
 </html>
