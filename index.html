@@ -8,6 +8,30 @@
 <meta name="theme-color" content="#1B4F9C">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+// Auth guard — ruleaza inainte ca pagina sa se afiseze
+;(function() {
+  const DEV = (typeof window.SUPABASE_URL === 'undefined' || window.SUPABASE_URL === 'SUPABASE_URL_PLACEHOLDER')
+  if (DEV) return // modul development — acces liber
+  window.__sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+  document.documentElement.style.visibility = 'hidden'
+  window.__sb.auth.getSession().then(({ data: { session } }) => {
+    if (!session) { window.location.replace('auth.html'); return }
+    window.__sb.from('subscribers').select('status,trial_ends_at,subscription_ends_at').single()
+      .then(({ data: sub }) => {
+        if (!sub) { document.documentElement.style.visibility = ''; return }
+        const now = new Date()
+        const ok =
+          (sub.status === 'active' && sub.subscription_ends_at && new Date(sub.subscription_ends_at) > now) ||
+          (sub.status === 'trial'  && sub.trial_ends_at         && new Date(sub.trial_ends_at)         > now)
+        if (ok) { document.documentElement.style.visibility = '' }
+        else    { window.location.replace('auth.html') }
+      })
+  })
+})()
+</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -218,6 +242,10 @@ td:last-child{border-right:none}
   <div>
     <div class="hdr-title">Analiza Economico-Financiara</div>
     <div class="hdr-sub" id="hdr-sub">Introduceti datele din bilantul public pentru a incepe analiza</div>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+    <span id="hdr-user" style="font-size:11px;color:rgba(255,255,255,.5);"></span>
+    <button id="btn-logout-hdr" onclick="appLogout()" style="display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s;" onmouseover="this.style.background='rgba(255,255,255,.18)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">Deconectare</button>
   </div>
 </div>
 
@@ -1522,6 +1550,27 @@ ${benchInfo}${chartsHtml}${benchTable}
 renderDefs();
 loadData();
 syncYears();
+
+// ── Auth: afiseaza email + buton logout ──────────────────────────
+;(function() {
+  const DEV = (typeof window.SUPABASE_URL === 'undefined' || window.SUPABASE_URL === 'SUPABASE_URL_PLACEHOLDER')
+  if (DEV) return
+  if (!window.__sb) return
+  window.__sb.auth.getSession().then(({ data: { session } }) => {
+    if (!session) return
+    const email = session.user.email
+    const userEl   = document.getElementById('hdr-user')
+    const logoutEl = document.getElementById('btn-logout-hdr')
+    if (userEl)   userEl.textContent  = email
+    if (logoutEl) logoutEl.style.display = ''
+  })
+})()
+
+function appLogout() {
+  const DEV = (typeof window.SUPABASE_URL === 'undefined' || window.SUPABASE_URL === 'SUPABASE_URL_PLACEHOLDER')
+  if (!DEV && window.__sb) window.__sb.auth.signOut()
+  window.location.replace('auth.html')
+}
 </script>
 </body>
 </html>
