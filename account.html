@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contul meu — Analiza Financiara Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #080f1e;
+      --navy2:  #0f1f3d;
+      --accent: #2563eb;
+      --teal:   #0ea5e9;
+      --white:  #ffffff;
+      --gray:   #94a3b8;
+      --gray2:  #64748b;
+      --border: rgba(255,255,255,0.1);
+      --glass:  rgba(255,255,255,0.05);
+      --ok:     #22c55e;
+      --warn:   #f59e0b;
+      --error:  #ef4444;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--navy);
+      min-height: 100vh;
+      color: var(--white);
+      position: relative; overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 10% 20%, rgba(37,99,235,.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 80%, rgba(14,165,233,.12) 0%, transparent 55%);
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,15,30,.95); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      color: white; font-weight: 800; font-size: 1rem;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: .9rem;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .btn-sm {
+      padding: .45rem 1rem; border-radius: 7px; font-size: .8rem;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      text-decoration: none; border: none; transition: all .2s;
+      display: inline-flex; align-items: center; gap: .4rem;
+    }
+    .btn-ghost-sm { background: var(--glass); color: rgba(255,255,255,.7); border: 1px solid var(--border); }
+    .btn-ghost-sm:hover { background: rgba(255,255,255,.1); color: white; }
+    .btn-danger-sm { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.25); }
+    .btn-danger-sm:hover { background: rgba(239,68,68,.25); }
+
+    /* LAYOUT */
+    .page { max-width: 680px; margin: 0 auto; padding: 3rem 1.5rem 5rem; position: relative; z-index: 1; }
+    .page-title { font-size: 1.8rem; font-weight: 900; letter-spacing: -.03em; margin-bottom: .4rem; }
+    .page-sub { color: rgba(255,255,255,.45); font-size: .9rem; margin-bottom: 2.5rem; }
+
+    /* CARDS */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.75rem;
+      backdrop-filter: blur(8px);
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .1em; color: rgba(255,255,255,.35);
+      margin-bottom: 1.25rem;
+    }
+
+    /* SUBSCRIPTION STATUS */
+    .sub-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .sub-info h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .3rem; }
+    .sub-info p { font-size: .85rem; color: rgba(255,255,255,.5); }
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .35rem .9rem; border-radius: 100px;
+      font-size: .75rem; font-weight: 700;
+    }
+    .badge-trial   { background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.3); color: #fcd34d; }
+    .badge-active  { background: rgba(34,197,94,.15);  border: 1px solid rgba(34,197,94,.3);  color: #86efac; }
+    .badge-expired { background: rgba(239,68,68,.15);  border: 1px solid rgba(239,68,68,.3);  color: #fca5a5; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .trial-bar-wrap { margin-top: 1.25rem; }
+    .trial-bar-label { display: flex; justify-content: space-between; font-size: .78rem; color: rgba(255,255,255,.4); margin-bottom: .5rem; }
+    .trial-bar-track { background: rgba(255,255,255,.08); border-radius: 100px; height: 6px; overflow: hidden; }
+    .trial-bar-fill  { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), var(--teal)); transition: width .4s; }
+
+    .upgrade-btn {
+      display: inline-block; margin-top: 1.25rem;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      color: white; text-decoration: none; font-weight: 700; font-size: .9rem;
+      padding: .65rem 1.5rem; border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(37,99,235,.4);
+      transition: all .2s;
+    }
+    .upgrade-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,.5); }
+
+    /* FORM */
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-size: .78rem; font-weight: 600; color: rgba(255,255,255,.55); margin-bottom: .4rem; }
+    input[type="password"], input[type="email"] {
+      width: 100%; padding: .7rem .9rem;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 9px; color: white; font-family: inherit; font-size: .9rem; outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    input::placeholder { color: rgba(255,255,255,.2); }
+    input:focus { border-color: rgba(37,99,235,.6); background: rgba(255,255,255,.1); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+
+    .msg {
+      display: none; padding: .65rem .9rem; border-radius: 9px;
+      font-size: .82rem; font-weight: 500; margin-bottom: 1rem;
+    }
+    .msg.error   { background: rgba(239,68,68,.15);  border:1px solid rgba(239,68,68,.3);  color:#fca5a5; display:block; }
+    .msg.success { background: rgba(34,197,94,.15);  border:1px solid rgba(34,197,94,.3);  color:#86efac; display:block; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      color: white; border: none; border-radius: 9px;
+      font-family: inherit; font-size: .9rem; font-weight: 700;
+      padding: .7rem 1.5rem; cursor: pointer; transition: all .2s;
+      box-shadow: 0 4px 12px rgba(37,99,235,.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37,99,235,.5); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    /* USER INFO ROW */
+    .info-row { display: flex; align-items: center; justify-content: space-between; padding: .6rem 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { font-size: .82rem; color: rgba(255,255,255,.4); }
+    .info-value { font-size: .88rem; font-weight: 600; color: rgba(255,255,255,.85); }
+
+    /* DANGER ZONE */
+    .danger-card {
+      background: rgba(239,68,68,.06);
+      border: 1px solid rgba(239,68,68,.2);
+      border-radius: 18px; padding: 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .danger-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(239,68,68,.6); margin-bottom: 1rem; }
+    .danger-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .danger-text h4 { font-size: .9rem; font-weight: 700; color: rgba(255,255,255,.8); margin-bottom: .2rem; }
+    .danger-text p  { font-size: .8rem; color: rgba(255,255,255,.4); }
+    .btn-danger {
+      background: rgba(239,68,68,.15); color: #fca5a5;
+      border: 1px solid rgba(239,68,68,.3); border-radius: 9px;
+      font-family: inherit; font-size: .85rem; font-weight: 700;
+      padding: .6rem 1.2rem; cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .btn-danger:hover { background: rgba(239,68,68,.3); border-color: rgba(239,68,68,.5); }
+
+    /* SPINNER */
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: white;
+      border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 5px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #0f1f3d; border: 1px solid rgba(239,68,68,.3);
+      border-radius: 20px; padding: 2rem; max-width: 400px; width: 100%;
+      box-shadow: 0 40px 80px rgba(0,0,0,.6);
+    }
+    .modal h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: .5rem; }
+    .modal p  { font-size: .88rem; color: rgba(255,255,255,.55); margin-bottom: 1.5rem; line-height: 1.6; }
+    .modal-btns { display: flex; gap: .75rem; }
+    .modal-btns .btn-cancel {
+      flex: 1; padding: .7rem; border-radius: 9px; border: 1px solid rgba(255,255,255,.15);
+      background: transparent; color: rgba(255,255,255,.6); font-family: inherit;
+      font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .modal-btns .btn-cancel:hover { background: rgba(255,255,255,.08); color: white; }
+    .modal-btns .btn-confirm-delete {
+      flex: 1; padding: .7rem; border-radius: 9px; border: none;
+      background: rgba(239,68,68,.8); color: white; font-family: inherit;
+      font-size: .88rem; font-weight: 700; cursor: pointer; transition: all .2s;
+    }
+    .modal-btns .btn-confirm-delete:hover { background: #ef4444; }
+
+    /* LOADING OVERLAY */
+    #page-loader {
+      position: fixed; inset: 0; background: var(--navy); z-index: 999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #page-loader .ld { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,.1); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="page-loader"><div class="ld"></div></div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">&#x1F4CA;</div>
+    Analiza Financiara Pro
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="btn-sm btn-ghost-sm">&#x2190; Inapoi la soft</a>
+    <button class="btn-sm btn-danger-sm" onclick="doLogout()">Deconectare</button>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="page-title">Contul meu</div>
+  <p class="page-sub" id="user-email-sub">Se incarca...</p>
+
+  <!-- SUBSCRIPTION STATUS -->
+  <div class="card">
+    <div class="card-title">Subscriptie</div>
+    <div class="sub-row">
+      <div class="sub-info">
+        <h3 id="sub-title">Se incarca...</h3>
+        <p id="sub-desc"></p>
+      </div>
+      <div id="sub-badge"></div>
+    </div>
+    <div id="trial-bar-wrap" class="trial-bar-wrap" style="display:none;">
+      <div class="trial-bar-label">
+        <span>Zile ramase din trial</span>
+        <span id="trial-days-label"></span>
+      </div>
+      <div class="trial-bar-track">
+        <div class="trial-bar-fill" id="trial-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="upgrade-wrap" style="display:none;">
+      <a href="landing.html#preturi" class="upgrade-btn">Upgrade la abonament &rarr;</a>
+    </div>
+  </div>
+
+  <!-- INFO CONT -->
+  <div class="card">
+    <div class="card-title">Informatii cont</div>
+    <div class="info-row">
+      <span class="info-label">Email</span>
+      <span class="info-value" id="info-email">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Cont creat</span>
+      <span class="info-value" id="info-created">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Ultima autentificare</span>
+      <span class="info-value" id="info-last-login">—</span>
+    </div>
+  </div>
+
+  <!-- SCHIMBA PAROLA -->
+  <div class="card">
+    <div class="card-title">Schimba parola</div>
+    <div class="msg" id="pass-msg"></div>
+    <div class="field">
+      <label>Parola noua <span style="color:rgba(255,255,255,.25);font-weight:400;">(minim 6 caractere)</span></label>
+      <input type="password" id="new-pass" placeholder="Parola noua" autocomplete="new-password" />
+    </div>
+    <div class="field">
+      <label>Confirma parola noua</label>
+      <input type="password" id="new-pass2" placeholder="Repeta parola noua" autocomplete="new-password" />
+    </div>
+    <button class="btn-primary" id="btn-change-pass" onclick="changePassword()">Salveaza parola noua</button>
+  </div>
+
+  <!-- DANGER ZONE -->
+  <div class="danger-card">
+    <div class="danger-title">Zona de pericol</div>
+    <div class="danger-row">
+      <div class="danger-text">
+        <h4>Sterge contul</h4>
+        <p>Aceasta actiune este ireversibila. Contul si toate datele tale vor fi sterse permanent.</p>
+      </div>
+      <button class="btn-danger" onclick="openDeleteModal()">Sterge contul</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMARE STERGERE -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>&#x26A0;&#xFE0F; Stergi contul definitiv?</h3>
+    <p>Contul tau si toate datele asociate vor fi sterse permanent. Nu poti recupera un cont sters.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Anuleaza</button>
+      <button class="btn-confirm-delete" id="btn-confirm-delete" onclick="deleteAccount()">Da, sterge contul</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+
+  // ── Helpers ───────────────────────────────────────────────────
+  function formatDate(iso) {
+    if (!iso) return '—'
+    return new Date(iso).toLocaleDateString('ro-RO', { day:'numeric', month:'long', year:'numeric' })
+  }
+
+  function showPassMsg(type, text) {
+    const el = document.getElementById('pass-msg')
+    el.className = 'msg ' + type
+    el.textContent = text
+  }
+
+  // ── Load page data ────────────────────────────────────────────
+  async function loadPage() {
+    const { data: { session }, error } = await sb.auth.getSession()
+    if (!session) { window.location.replace('auth.html'); return }
+
+    const user = session.user
+
+    // Info cont
+    document.getElementById('user-email-sub').textContent = user.email
+    document.getElementById('info-email').textContent     = user.email
+    document.getElementById('info-created').textContent   = formatDate(user.created_at)
+    document.getElementById('info-last-login').textContent = formatDate(user.last_sign_in_at)
+
+    // Subscriptie
+    const { data: sub } = await sb.from('subscribers')
+      .select('status, trial_ends_at, subscription_ends_at')
+      .single()
+
+    renderSubscription(sub)
+
+    document.getElementById('page-loader').style.display = 'none'
+  }
+
+  function renderSubscription(sub) {
+    const titleEl   = document.getElementById('sub-title')
+    const descEl    = document.getElementById('sub-desc')
+    const badgeEl   = document.getElementById('sub-badge')
+    const barWrap   = document.getElementById('trial-bar-wrap')
+    const upgradeWrap = document.getElementById('upgrade-wrap')
+
+    if (!sub) {
+      titleEl.textContent = 'Fara subscriptie activa'
+      badgeEl.innerHTML = '<span class="badge badge-expired"><span class="badge-dot"></span>Inactiv</span>'
+      upgradeWrap.style.display = ''
+      return
+    }
+
+    const now = new Date()
+
+    if (sub.status === 'active' && sub.subscription_ends_at) {
+      const exp = new Date(sub.subscription_ends_at)
+      titleEl.textContent = 'Abonament activ'
+      descEl.textContent  = 'Activ pana la ' + formatDate(sub.subscription_ends_at)
+      badgeEl.innerHTML = '<span class="badge badge-active"><span class="badge-dot"></span>Activ</span>'
+
+    } else if (sub.status === 'trial' && sub.trial_ends_at) {
+      const trialEnd  = new Date(sub.trial_ends_at)
+      const msLeft    = trialEnd - now
+      const daysLeft  = Math.max(0, Math.ceil(msLeft / (1000 * 60 * 60 * 24)))
+      const totalDays = 7
+      const pct       = Math.min(100, Math.max(0, (daysLeft / totalDays) * 100))
+
+      titleEl.textContent = 'Perioada de proba'
+      descEl.textContent  = daysLeft > 0
+        ? `Mai ai ${daysLeft} ${daysLeft === 1 ? 'zi' : 'zile'} din cele 7 zile gratuite`
+        : 'Trialul a expirat'
+
+      badgeEl.innerHTML = daysLeft > 0
+        ? '<span class="badge badge-trial"><span class="badge-dot"></span>Trial activ</span>'
+        : '<span class="badge badge-expired"><span class="badge-dot"></span>Expirat</span>'
+
+      if (daysLeft > 0) {
+        barWrap.style.display = ''
+        document.getElementById('trial-days-label').textContent = daysLeft + ' / 7 zile'
+        setTimeout(() => {
+          document.getElementById('trial-bar-fill').style.width = pct + '%'
+        }, 100)
+      }
+      upgradeWrap.style.display = ''
+
+    } else {
+      titleEl.textContent = 'Subscriptie expirata'
+      descEl.textContent  = 'Reinnoieste abonamentul pentru a continua'
+      badgeEl.innerHTML = '<span class="badge badge-expired"><span class="badge-dot"></span>Expirat</span>'
+      upgradeWrap.style.display = ''
+    }
+  }
+
+  // ── Change password ───────────────────────────────────────────
+  async function changePassword() {
+    const p1 = document.getElementById('new-pass').value
+    const p2 = document.getElementById('new-pass2').value
+
+    if (p1.length < 6) { showPassMsg('error', 'Parola trebuie sa aiba minim 6 caractere.'); return }
+    if (p1 !== p2)     { showPassMsg('error', 'Parolele nu coincid.'); return }
+
+    const btn = document.getElementById('btn-change-pass')
+    btn.disabled = true
+    btn.innerHTML = '<span class="spinner"></span> Se salveaza...'
+
+    const { error } = await sb.auth.updateUser({ password: p1 })
+    btn.disabled = false
+    btn.innerHTML = 'Salveaza parola noua'
+
+    if (error) { showPassMsg('error', 'Eroare: ' + error.message); return }
+
+    showPassMsg('success', 'Parola a fost schimbata cu succes.')
+    document.getElementById('new-pass').value  = ''
+    document.getElementById('new-pass2').value = ''
+  }
+
+  // ── Delete account ────────────────────────────────────────────
+  function openDeleteModal()  { document.getElementById('delete-modal').classList.add('open') }
+  function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('open') }
+
+  async function deleteAccount() {
+    const btn = document.getElementById('btn-confirm-delete')
+    btn.disabled = true
+    btn.innerHTML = '<span class="spinner"></span> Se sterge...'
+
+    const { error } = await sb.rpc('delete_my_account')
+    if (error) {
+      btn.disabled = false
+      btn.innerHTML = 'Da, sterge contul'
+      closeDeleteModal()
+      alert('A aparut o eroare. Incearca din nou.')
+      return
+    }
+
+    await sb.auth.signOut()
+    window.location.replace('auth.html')
+  }
+
+  // ── Logout ────────────────────────────────────────────────────
+  async function doLogout() {
+    await sb.auth.signOut()
+    window.location.replace('auth.html')
+  }
+
+  // ── Close modal on overlay click ──────────────────────────────
+  document.getElementById('delete-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal()
+  })
+
+  loadPage()
+</script>
+</body>
+</html>
